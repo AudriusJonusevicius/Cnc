@@ -48,6 +48,9 @@
    - Sukurtas [`vercel.json`](file:///d:/_app/ai/cnc/vercel.json) (`framework: null`, `outputDirectory: "public"`, `cleanUrls: true`).
    - Sukurtas [`.gitignore`](file:///d:/_app/ai/cnc/.gitignore) (išskiria `doc/`, `*kopija*.html`, tarpines EGM ataskaitas ir aplinkos failus).
    - Sukurtas [`README.md`](file:///d:/_app/ai/cnc/README.md) ir atnaujintas [`scratch/test_g55_sync.js`](file:///d:/_app/ai/cnc/scratch/test_g55_sync.js) kelias į `../public/index.html` su `fs.existsSync` apsauga TC-11 teste.
+5. **Mobiliosios piktogramos, Favicon ir PWA Manifest:**
+   - Pridėti failai aplanke `public/`: [`apple-touch-icon.png`](file:///d:/_app/ai/cnc/public/apple-touch-icon.png) (180×180), [`icon-192.png`](file:///d:/_app/ai/cnc/public/icon-192.png) (192×192), [`icon-512.png`](file:///d:/_app/ai/cnc/public/icon-512.png) (512×512), [`favicon-32x32.png`](file:///d:/_app/ai/cnc/public/favicon-32x32.png) (32×32), [`favicon.svg`](file:///d:/_app/ai/cnc/public/favicon.svg) ir [`manifest.webmanifest`](file:///d:/_app/ai/cnc/public/manifest.webmanifest).
+   - Atnaujinta [`public/index.html`](file:///d:/_app/ai/cnc/public/index.html) `<head>` sekcija (`apple-touch-icon`, `manifest`, `icon`, `theme-color`, `apple-mobile-web-app-*`).
 
 ---
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071e3d"/>
+      <stop offset="100%" stop-color="#0056b3"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bgGrad)"/>
+  <!-- Cyan toolpath ring -->
+  <circle cx="32" cy="37" r="16" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="28 8" opacity="0.9"/>
+  <!-- Crosshair -->
+  <line x1="12" y1="37" x2="22" y2="37" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="42" y1="37" x2="52" y2="37" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="32" y1="45" x2="32" y2="54" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+  <!-- Stylized CNC End-Mill -->
+  <rect x="26" y="10" width="12" height="7" rx="1.5" fill="#e2e8f0"/>
+  <path d="M27 17 h10 v17 l-5 5 l-5 -5 z" fill="#ffffff"/>
+  <!-- Spiral flutes -->
+  <path d="M27 21 L37 26 M27 27 L37 32" stroke="#0056b3" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
