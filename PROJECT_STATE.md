@@ -1,7 +1,7 @@
 # CNC Programos Analizatoriaus Projekto Būsena (PROJECT_STATE)
 
 * **Atnaujinimo data:** 2026-12-02
-* **Būsena:** Visos suplanuotos funkcijos (įskaitant ID-009, ID-010, failų įkėlimą, saugų išsaugojimą į USB, Dark Slate dizainą ir kelių programų darbo stalą) įdiegtos ir patikrintos (12/12 + 8/8 + 8/8 + 6/6 testų praėjo); projektas veikia GitHub ir Vercel.
+* **Būsena:** Visos suplanuotos funkcijos (įskaitant ID-009, ID-010, failų įkėlimą, saugų išsaugojimą į USB, Dark Slate dizainą ir kelių programų darbo stalą) įdiegtos ir patikrintos (12/12 + 8/8 + 8/8 + 8/8 testų praėjo); projektas veikia GitHub ir Vercel.
 
 ---
 
@@ -71,6 +71,10 @@
    - Palaikomas kelių `.NC` failų įkėlimas vienu kartu (Drag & Drop, `<input multiple>`, `launchQueue`) su natūraliu rikiavimu ir bendra medžiaga visoms programoms.
    - Pridėtas masinis išsaugojimas į USB aplanką (`saveAllProgramsToUsbFolder` per `window.showDirectoryPicker({ id: 'cnc-usb-dir' })` su atsarginiu `Blob` atsisiuntimu) bei atnaujintas kešas [`public/sw.js`](file:///d:/_app/ai/cnc/public/sw.js) (`cnc-analyzer-v3`).
    - Sukurtas ir patikrintas testų rinkinys [`scratch/test_multi_programs.js`](file:///d:/_app/ai/cnc/scratch/test_multi_programs.js) (6/6 testų praėjo).
+10. **Pasirinktinas senų `.NC` failų išvalymas iš USB aplanko:**
+   - Šalia aplanko eksporto mygtuko (kuris dabar rodomas nuo 1 programos) pridėta varnelė **„Išvalyti senus .NC iš USB“** (`#cleanUsbOldFiles`, pagal nutylėjimą išjungta).
+   - Pažymėjus varnelę ir saugant per `showDirectoryPicker`, programa surenka tik `.nc`/`.cnc`/`.tap` failus aplanko šaknyje (niekada neliečia poaplankių ar kitų failų), parodo `window.confirm` patvirtinimą su aplanko vardu ir sąrašu, išvalo senus CNC failus ir įrašo naujus.
+   - Atnaujintas kešas [`public/sw.js`](file:///d:/_app/ai/cnc/public/sw.js) (`cnc-analyzer-v4`) ir papildyti testai [`scratch/test_multi_programs.js`](file:///d:/_app/ai/cnc/scratch/test_multi_programs.js) (8/8 testų praėjo).
 
 ---
 

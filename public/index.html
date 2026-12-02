@@ -310,6 +310,30 @@
             border-color: var(--cyan-hover);
             color: var(--on-cyan);
         }
+        .usb-clean-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 9px;
+            border-radius: 5px;
+            border: 1px solid var(--border-strong);
+            background: rgba(239, 68, 68, 0.08);
+            color: var(--text);
+            font-size: 12.5px;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+        .usb-clean-toggle:has(input:checked) {
+            border-color: rgba(239, 68, 68, 0.65);
+            background: rgba(239, 68, 68, 0.16);
+            color: var(--danger-text);
+        }
+        .usb-clean-toggle input {
+            margin: 0;
+            accent-color: var(--danger);
+            cursor: pointer;
+        }
         .code-modal-backdrop {
             display: none;
             position: fixed;
@@ -1005,7 +1029,11 @@
             </div>
             <div class="results-buttons">
                 <div class="btn-group-usb">
-                    <button id="saveAllUsbBtn" class="save-all-usb-btn" onclick="saveAllProgramsToUsbFolder()" style="display: none;">Išsaugoti visas į USB</button>
+                    <button id="saveAllUsbBtn" class="save-all-usb-btn" onclick="saveAllProgramsToUsbFolder()" style="display: none;">Išsaugoti į USB aplanką</button>
+                    <label id="cleanUsbLabel" class="usb-clean-toggle" style="display: none;" title="Prieš įrašant naujus failus, iš pasirinkto USB aplanko pašalinti senus .NC / .CNC / .TAP failus (poaplankiai ir kiti failai neliečiami)">
+                        <input type="checkbox" id="cleanUsbOldFiles">
+                        <span>Išvalyti senus .NC iš USB</span>
+                    </label>
                     <button id="saveUsbBtn" class="save-usb-btn" onclick="saveNewCncProgramToFile()">Išsaugoti failą (į USB)</button>
                     <button id="saveG55UsbBtn" class="save-g55-usb-btn" onclick="saveG55CncProgramToFile()">Išsaugoti su G55 (į USB)</button>
                 </div>
@@ -1684,18 +1712,24 @@
             const listEl = document.getElementById('programList');
             const countBadge = document.getElementById('programCountBadge');
             const saveAllBtn = document.getElementById('saveAllUsbBtn');
+            const cleanUsbLabel = document.getElementById('cleanUsbLabel');
             const viewActiveBtn = document.getElementById('viewActiveCodeBtn');
 
             if (countBadge) {
                 countBadge.textContent = String(programSessions.length);
             }
             if (saveAllBtn) {
-                if (programSessions.length >= 2) {
-                    saveAllBtn.textContent = `Išsaugoti visas į USB (${programSessions.length})`;
+                if (programSessions.length >= 1) {
+                    saveAllBtn.textContent = programSessions.length === 1
+                        ? 'Išsaugoti į USB aplanką'
+                        : `Išsaugoti visas į USB (${programSessions.length})`;
                     saveAllBtn.style.display = 'inline-block';
                 } else {
                     saveAllBtn.style.display = 'none';
                 }
+            }
+            if (cleanUsbLabel) {
+                cleanUsbLabel.style.display = programSessions.length >= 1 ? 'inline-flex' : 'none';
             }
             if (viewActiveBtn) {
                 viewActiveBtn.style.display = getActiveSession() ? 'inline-block' : 'none';
@@ -2570,6 +2604,38 @@
                         id: 'cnc-usb-dir',
                         mode: 'readwrite'
                     });
+
+                    const cleanEl = document.getElementById('cleanUsbOldFiles');
+                    const shouldCleanOld = !!(cleanEl && cleanEl.checked);
+                    let deletedCount = 0;
+
+                    if (shouldCleanOld && typeof dirHandle.values === 'function') {
+                        const cncExtRegex = /\.(nc|cnc|tap)$/i;
+                        const oldFilesToDelete = [];
+                        for await (const entry of dirHandle.values()) {
+                            if (entry && entry.kind === 'file' && cncExtRegex.test(entry.name)) {
+                                oldFilesToDelete.push(entry.name);
+                            }
+                        }
+
+                        if (oldFilesToDelete.length > 0) {
+                            const dirName = dirHandle.name || 'pasirinktame aplanke';
+                            const preview = oldFilesToDelete.slice(0, 6).join(', ')
+                                + (oldFilesToDelete.length > 6 ? `, ... (+${oldFilesToDelete.length - 6})` : '');
+                            const confirmed = typeof window.confirm === 'function'
+                                ? window.confirm(`Aplanke „${dirName}“ rasta senų CNC failų: ${oldFilesToDelete.length} (${preview}).\n\nIštrinti juos ir įrašyti naujus failus (${prepared.length})?`)
+                                : true;
+                            if (!confirmed) {
+                                showCopyFeedback('Išsaugojimas atšauktas.', false);
+                                return;
+                            }
+                            for (const oldName of oldFilesToDelete) {
+                                await dirHandle.removeEntry(oldName);
+                            }
+                            deletedCount = oldFilesToDelete.length;
+                        }
+                    }
+
                     for (const item of prepared) {
                         const fileHandle = await dirHandle.getFileHandle(item.fileName, { create: true });
                         const writable = await fileHandle.createWritable();
@@ -2579,7 +2645,11 @@
                         item.session.dirty = false;
                     }
                     renderProgramList();
-                    showCopyFeedback(`Išsaugota į USB aplanką: ${prepared.length} failai!`, false);
+                    if (deletedCount > 0) {
+                        showCopyFeedback(`Išvalyta senų: ${deletedCount}, išsaugota į USB: ${prepared.length}!`, false);
+                    } else {
+                        showCopyFeedback(`Išsaugota į USB aplanką: ${prepared.length} ${prepared.length === 1 ? 'failas' : 'failai'}!`, false);
+                    }
                 } catch (err) {
                     if (err && err.name === 'AbortError') return;
                     console.error('Klaida saugant į USB aplanką:', err);

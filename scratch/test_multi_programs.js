@@ -40,6 +40,7 @@ function createSandbox() {
                     contains(c) { return this.classes.has(c); }
                 },
                 disabled: false,
+                checked: false,
                 focus: () => {}
             };
         }
@@ -49,11 +50,19 @@ function createSandbox() {
     let dirWrittenFiles = {};
     let dirPickerCalls = [];
     let dirPickerError = null;
+    let dirEntries = [];
+    let removedEntries = [];
+    let confirmCalls = [];
+    let confirmResult = true;
     let launchConsumer = null;
 
     const windowObj = {
         location: { protocol: 'https:' },
         addEventListener: () => {},
+        confirm: (msg) => {
+            confirmCalls.push(msg);
+            return confirmResult;
+        },
         launchQueue: {
             setConsumer: (fn) => { launchConsumer = fn; }
         },
@@ -61,6 +70,15 @@ function createSandbox() {
             dirPickerCalls.push(opts);
             if (dirPickerError) throw dirPickerError;
             return {
+                name: 'USB_DRIVE',
+                values: async function* () {
+                    for (const e of dirEntries) {
+                        yield e;
+                    }
+                },
+                removeEntry: async (name) => {
+                    removedEntries.push(name);
+                },
                 getFileHandle: async (fileName) => ({
                     createWritable: async () => ({
                         write: async (content) => { dirWrittenFiles[fileName] = content; },
@@ -111,6 +129,12 @@ function createSandbox() {
         resetDirWrittenFiles: () => { dirWrittenFiles = {}; },
         getDirPickerCalls: () => dirPickerCalls,
         setDirPickerError: (e) => { dirPickerError = e; },
+        setDirEntries: (entries) => { dirEntries = entries; },
+        getRemovedEntries: () => removedEntries,
+        resetRemovedEntries: () => { removedEntries = []; },
+        getConfirmCalls: () => confirmCalls,
+        resetConfirmCalls: () => { confirmCalls = []; },
+        setConfirmResult: (val) => { confirmResult = val; },
         getLaunchConsumer: () => launchConsumer
     };
 
@@ -343,6 +367,62 @@ async function runAllTests() {
         assert.strictEqual(exports.programSessions.length, 0);
         assert.strictEqual(exports.activeProgramId, null);
         assert.strictEqual(getEl('programCountBadge').textContent, '0');
+    });
+
+    // TM-07: USB senų .NC/.CNC/.TAP failų išvalymas su patvirtinimu ir kitų failų apsauga
+    await runTest('TM-07: Varnelė cleanUsbOldFiles išvalo tik senus .NC/.CNC/.TAP su confirm patvirtinimu', async () => {
+        const { sandbox, exports, getEl } = createSandbox();
+        await exports.loadMultipleCncFiles([
+            { name: 'NEW_1OP.NC', text: async () => makeProgram('NEW_1OP', 6.5, 2205, '154.', '3.25') }
+        ]);
+
+        assert.strictEqual(getEl('saveAllUsbBtn').style.display, 'inline-block', 'Mygtukas turi būti matomas ir su 1 programa');
+        assert.strictEqual(getEl('cleanUsbLabel').style.display, 'inline-flex', 'Varnelė turi būti matoma ir su 1 programa');
+        assert.strictEqual(getEl('cleanUsbOldFiles').checked, false, 'Pagal nutylėjimą varnelė išjungta');
+
+        sandbox.setDirEntries([
+            { kind: 'file', name: 'OLD_1OP.NC' },
+            { kind: 'file', name: 'OLD_2OP.tap' },
+            { kind: 'file', name: 'sriegiai.pdf' },
+            { kind: 'directory', name: 'Archive' }
+        ]);
+
+        getEl('cleanUsbOldFiles').checked = true;
+        sandbox.setConfirmResult(true);
+
+        await exports.saveAllProgramsToUsbFolder();
+
+        const confirms = sandbox.getConfirmCalls();
+        assert.strictEqual(confirms.length, 1);
+        assert(confirms[0].includes('USB_DRIVE') && confirms[0].includes('2'), 'Patvirtinime turi būti aplanko vardas ir 2 failai');
+        assert(!confirms[0].includes('sriegiai.pdf') && !confirms[0].includes('Archive'), 'Kiti failai ir poaplankiai neturi patekti į sąrašą');
+
+        assert.deepStrictEqual(sandbox.getRemovedEntries(), ['OLD_1OP.NC', 'OLD_2OP.tap']);
+        assert(sandbox.getDirWrittenFiles()['NEW_1OP.NC'], 'Naujas failas turi būti įrašytas');
+        assert(getEl('copyFeedback').textContent.includes('Išvalyta senų: 2'));
+    });
+
+    // TM-08: Atšaukus patvirtinimą niekas neištrinama ir neįrašoma; išjungta varnelė nekviečia confirm
+    await runTest('TM-08: Atšaukus confirm nieko netrina ir nerašo; išjungus varnelę nevalo USB', async () => {
+        const { sandbox, exports, getEl } = createSandbox();
+        await exports.loadMultipleCncFiles([
+            { name: 'NEW_1OP.NC', text: async () => makeProgram('NEW_1OP', 6.5, 2205, '154.', '3.25') }
+        ]);
+
+        sandbox.setDirEntries([{ kind: 'file', name: 'OLD_1OP.NC' }]);
+        getEl('cleanUsbOldFiles').checked = true;
+        sandbox.setConfirmResult(false);
+
+        await exports.saveAllProgramsToUsbFolder();
+        assert.deepStrictEqual(sandbox.getRemovedEntries(), [], 'Atšaukus confirm neturi nieko trinti');
+        assert.deepStrictEqual(sandbox.getDirWrittenFiles(), {}, 'Atšaukus confirm neturi nieko rašyti');
+
+        sandbox.resetConfirmCalls();
+        getEl('cleanUsbOldFiles').checked = false;
+        await exports.saveAllProgramsToUsbFolder();
+        assert.strictEqual(sandbox.getConfirmCalls().length, 0, 'Išjungus varnelę confirm neturi būti kviečiamas');
+        assert.deepStrictEqual(sandbox.getRemovedEntries(), []);
+        assert(sandbox.getDirWrittenFiles()['NEW_1OP.NC'], 'Naujas failas turi būti įrašytas');
     });
 
     console.log(`\n=== TESTŲ REZULTATAI: ${passed} PRAĖJO, ${failed} NEPAVYKO ===`);
