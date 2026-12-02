@@ -11,7 +11,7 @@
 * **G-kodo analizė:**
   - Atpažįsta įrankių numerius (`T`), komentarus, Z gylius, `G43 H...` ilgio kompensacijas ir `G41/G42 D...` spindulio kompensacijas.
   - Saugus komentarų filtravimas per `replaceOutsideComments` ir `stripComments`.
-  - Laikina seanso istorija (iki 10 programų).
+  - Laikina seanso istorija (iki 6 programų vienoje eilėje).
 * **Įrankių parametrų sinchronizavimas:**
   - Vartotojui pakeitus `T`, automatiškai sinchronizuojami `H` ir `D` registrai (su kompaktiško formato palaikymu, pvz., `G43H1Z3.`).
   - Dinaminis DOM indikatorius `renderHBadge`.
@@ -60,6 +60,11 @@
    - Atnaujintas [`public/manifest.webmanifest`](file:///d:/_app/ai/cnc/public/manifest.webmanifest) su `file_handlers` (`.nc`, `.cnc`, `.tap`) ir sukurtas Network-First Service Worker [`public/sw.js`](file:///d:/_app/ai/cnc/public/sw.js), kad Windows 11 aplinkoje veiktų PWA diegimas ir *Open with → CNC Analizė*.
    - [`public/index.html`](file:///d:/_app/ai/cnc/public/index.html) pridėtas viso lango **Drag & Drop** (su vizualia perdanga), mygtukas **„Atidaryti .NC failą“**, `window.launchQueue` vartotojas, aktyvaus failo juosta (`#loadedFileBanner`) bei mygtukai **„Išsaugoti failą (į USB)“** ir **„Išsaugoti su G55 (į USB)“** per `showSaveFilePicker({ id: 'cnc-usb-export' })` (su atsarginiu `Blob` atsisiuntimu). Originalūs laptopo failai tik nuskaitomi (`FileSystemFileHandle` rašymui nesaugomas).
    - Sukurtas ir patikrintas testų rinkinys [`scratch/test_file_io.js`](file:///d:/_app/ai/cnc/scratch/test_file_io.js) (8/8 testų praėjo).
+8. **1 varianto (Dark Slate & Precision Cyan) UI atnaujinimas ir 6 įrašų istorija:**
+   - Pritaikyta Stitch 1 varianto tamsaus pramoninio CNC valdiklio spalvų paletė (`#0b1120` fonas, `#151b2b` / `#1c2335` kortelės, `#38bdf8` cyan, `#10b981` USB mygtukai, `#f59e0b` grąžtų įspėjimai).
+   - Asimetrinis darbalaukio išdėstymas: kairysis G-kodo redaktorius susiaurintas iki ~32 %, dešinysis įrankių analizės langas išplėstas iki ~68 %, veiksmo mygtukai išrikiuoti horizontaliai (kairėje USB, dešinėje kopijavimas).
+   - `MAX_HISTORY_ITEMS` sumažintas iki `6`, o `.history-list` sukonfigūruotas kaip 6 kortelių vienos eilės tinklelis.
+   - Suderintos PWA temos spalvos [`public/manifest.webmanifest`](file:///d:/_app/ai/cnc/public/manifest.webmanifest) (`#0b1120`) ir atnaujintas kešas [`public/sw.js`](file:///d:/_app/ai/cnc/public/sw.js) (`cnc-analyzer-v2`).
 
 ---
 

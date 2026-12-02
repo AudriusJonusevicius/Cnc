@@ -4,12 +4,13 @@ Kliento pusės vieno puslapio web aplikacija (`HTML` / `Vanilla JS` / `CSS`), sk
 
 ## Pagrindinės funkcijos
 
-- **G-kodo analizė:** atpažįsta įrankių numerius (`T`), komentarus, Z gylius, `G43 H...` ilgio ir `G41/G42 D...` spindulio kompensacijas, palaiko paskutinių programų seanso istoriją (iki 10 įrašų).
+- **G-kodo analizė:** atpažįsta įrankių numerius (`T`), komentarus, Z gylius, `G43 H...` ilgio ir `G41/G42 D...` spindulio kompensacijas, palaiko paskutinių programų seanso istoriją (iki 6 įrašų vienoje eilėje).
 - **T / H / D registrų sinchronizavimas:** pakeitus įrankio numerį `T`, automatiškai atnaujinami susiję `H` ir `D` registrai (įskaitant kompaktišką formatą, pvz., `G43H1Z3.`), nepažeidžiant komentarų.
 - **G54 → G55 dubliavimas:** automatiškai dubliuoja kiekvieno įrankio operaciją poromis (`Tool X (G54)` → `Tool X (G55)`), saugiai keičia `G54` / `G054` į `G55` (apsaugant `G54.1`), sutvarko `M30` → `M01` bei stalo judesius tarp spaustuvų ir nukopijuoja rezultatą į iškarpinę.
 - **Grąžtų apsisukimų, pastūmos ir žingsnio kontrolė (`G73` / `G83`):** pagal pasirinktą medžiagą (Aliuminis GARANT 114150, Plienas GARANT 114150, Nerūdijantis plienas / INOX GARANT 114400) tikrina `S`, `F` ir `Q` reikšmes, įspėja apie nuokrypius (>15 %) ir leidžia vienu paspaudimu pritaikyti lentelės parametrus.
 - **Įrankio ištrynimas iš programos:** kiekvienas analizės sąrašo įrankis turi raudoną `✕` mygtuką pilnam pašalinimui (su galimybe atstatyti ir automatiniu `M30` / `G28 Y0.` perkėlimu, jei pašalintas paskutinis įrankis).
-- **Saugus failų skaitymas ir išsaugojimas į USB:** failą iš laptopo galima tiesiog nutempti ant lango (**Drag & Drop**), atidaryti per **„Atidaryti .NC failą“** arba per Windows **Open with → CNC Analizė** (PWA `file_handlers` + [`sw.js`](public/sw.js)). Originalas tik nuskaitomas, o rezultatas išsaugomas naujame faile į USB per **„Išsaugoti failą (į USB)“** arba **„Išsaugoti su G55 (į USB)“** (Chrome/Edge įsimena USB aplanką; kitose naršyklėse automatiškai atsisiunčia).
+- **Saugus failų skaitymas ir išsaugojimas į USB:** failą iš laptopo galima tiesiog nutempti ant lango (**Drag & Drop**), atidaryti per **„Atidaryti .NC“** arba per Windows **Open with → CNC Analizė** (PWA `file_handlers` + [`sw.js`](public/sw.js)). Originalas tik nuskaitomas, o rezultatas išsaugomas naujame faile į USB per **„Išsaugoti failą (į USB)“** arba **„Išsaugoti su G55 (į USB)“** (Chrome/Edge įsimena USB aplanką; kitose naršyklėse automatiškai atsisiunčia).
+- **Pramoninis Dark Slate & Cyan dizainas:** asimetrinis 32 % / 68 % išdėstymas (siauresnis tamsus kodo redaktorius kairėje, plati įrankių kortelių erdvė dešinėje) ir horizontali veiksmų mygtukų juosta.
 
 ## Naudojimas lokaliai
 

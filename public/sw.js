@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cnc-analyzer-v1';
+const CACHE_NAME = 'cnc-analyzer-v2';
 const PRECACHE_URLS = [
     '/',
     '/index.html',
