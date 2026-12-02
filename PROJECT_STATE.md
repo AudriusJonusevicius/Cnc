@@ -1,7 +1,7 @@
 # CNC Programos Analizatoriaus Projekto Būsena (PROJECT_STATE)
 
 * **Atnaujinimo data:** 2026-12-02
-* **Būsena:** Visos suplanuotos funkcijos įdiegtos ir patikrintos (12/12 testų praėjo); projektas paruoštas GitHub ir Vercel diegimui.
+* **Būsena:** Visos suplanuotos funkcijos (įskaitant ID-009 ir ID-010) įdiegtos ir patikrintos (12/12 + 8/8 testų praėjo); projektas paruoštas GitHub ir Vercel diegimui.
 
 ---
 
@@ -51,6 +51,11 @@
 5. **Mobiliosios piktogramos, Favicon ir PWA Manifest:**
    - Pridėti failai aplanke `public/`: [`apple-touch-icon.png`](file:///d:/_app/ai/cnc/public/apple-touch-icon.png) (180×180), [`icon-192.png`](file:///d:/_app/ai/cnc/public/icon-192.png) (192×192), [`icon-512.png`](file:///d:/_app/ai/cnc/public/icon-512.png) (512×512), [`favicon-32x32.png`](file:///d:/_app/ai/cnc/public/favicon-32x32.png) (32×32), [`favicon.svg`](file:///d:/_app/ai/cnc/public/favicon.svg) ir [`manifest.webmanifest`](file:///d:/_app/ai/cnc/public/manifest.webmanifest).
    - Atnaujinta [`public/index.html`](file:///d:/_app/ai/cnc/public/index.html) `<head>` sekcija (`apple-touch-icon`, `manifest`, `icon`, `theme-color`, `apple-mobile-web-app-*`).
+6. **Grąžtų S/F/Q kontrolė (ID-009) ir įrankio ištrynimas (ID-010) ([`public/index.html`](file:///d:/_app/ai/cnc/public/index.html)):**
+   - Pridėtas medžiagų pasirinkimas (`Aliuminis`, `Plienas` pagal GARANT 114150 ir `Nerūdijantis plienas / INOX` pagal GARANT 114400) su automatiniu `(MATERIAL ...)` atpažinimu iš programos antraštės.
+   - `G73` ir `G83` gręžimo ciklų aptikimas, diametro ištraukimas iš antraštės (`TOOL DIA.`) arba komentarų (su rankiniu pataisymo laukeliu), nuokrypių (>15 %) įspėjimas ir vieno paspaudimo `S`, `F`, `Q` pakeitimas (įskaitant `Pataisyti visus grąžtus` mygtuką).
+   - Kiekvienam įrankiui pridėtas raudonas ištrynimo mygtukas `✕` (`toggleDeleteTool`) ir `Atstatyti`; šalinant paskutinį įrankį, `getActiveProgramSegments` saugiai perkelia `G28 Y0.` ir `M30` į naują paskutinį įrankį. Veikia tiek įprastam kopijavimui, tiek G55 dubliavimui.
+   - Sukurtas ir patikrintas naujas testų rinkinys [`scratch/test_drill_and_delete.js`](file:///d:/_app/ai/cnc/scratch/test_drill_and_delete.js) (8/8 testų praėjo) bei pakartotinai patikrintas [`scratch/test_g55_sync.js`](file:///d:/_app/ai/cnc/scratch/test_g55_sync.js) (12/12 praėjo).
 
 ---
 

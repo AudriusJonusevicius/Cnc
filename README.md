@@ -7,6 +7,8 @@ Kliento pusės vieno puslapio web aplikacija (`HTML` / `Vanilla JS` / `CSS`), sk
 - **G-kodo analizė:** atpažįsta įrankių numerius (`T`), komentarus, Z gylius, `G43 H...` ilgio ir `G41/G42 D...` spindulio kompensacijas, palaiko paskutinių programų seanso istoriją (iki 10 įrašų).
 - **T / H / D registrų sinchronizavimas:** pakeitus įrankio numerį `T`, automatiškai atnaujinami susiję `H` ir `D` registrai (įskaitant kompaktišką formatą, pvz., `G43H1Z3.`), nepažeidžiant komentarų.
 - **G54 → G55 dubliavimas:** automatiškai dubliuoja kiekvieno įrankio operaciją poromis (`Tool X (G54)` → `Tool X (G55)`), saugiai keičia `G54` / `G054` į `G55` (apsaugant `G54.1`), sutvarko `M30` → `M01` bei stalo judesius tarp spaustuvų ir nukopijuoja rezultatą į iškarpinę.
+- **Grąžtų apsisukimų, pastūmos ir žingsnio kontrolė (`G73` / `G83`):** pagal pasirinktą medžiagą (Aliuminis GARANT 114150, Plienas GARANT 114150, Nerūdijantis plienas / INOX GARANT 114400) tikrina `S`, `F` ir `Q` reikšmes, įspėja apie nuokrypius (>15 %) ir leidžia vienu paspaudimu pritaikyti lentelės parametrus.
+- **Įrankio ištrynimas iš programos:** kiekvienas analizės sąrašo įrankis turi raudoną `✕` mygtuką pilnam pašalinimui (su galimybe atstatyti ir automatiniu `M30` / `G28 Y0.` perkėlimu, jei pašalintas paskutinis įrankis).
 
 ## Naudojimas lokaliai
 
@@ -14,10 +16,11 @@ Aplikacija nereikalauja jokio build žingsnio ar serverio — atidarykite [`publ
 
 ## Testų paleidimas
 
-Testų rinkinys reikalauja Node.js:
+Testų rinkiniai reikalauja Node.js:
 
 ```bash
 node scratch/test_g55_sync.js
+node scratch/test_drill_and_delete.js
 ```
 
 *(Pastaba: regresinis testas TC-11 su vietiniu cecho failu `doc/T4030101011_1OP.NC` automatiškai praleidžiamas, jei `doc/` aplankas nėra įtrauktas į aplinką.)*

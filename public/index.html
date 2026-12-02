@@ -125,6 +125,129 @@
         .h-badge {
             margin: 0 4px;
         }
+        .material-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        #materialSelect {
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #fff;
+        }
+        .fix-all-drills-btn {
+            background-color: #d97706;
+            padding: 6px 10px;
+            font-size: 13px;
+            margin-right: 0;
+        }
+        .fix-all-drills-btn:hover {
+            background-color: #b45309;
+        }
+        .tool-row-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .tool-row-main {
+            flex: 1;
+            min-width: 0;
+        }
+        .tool-number-input {
+            width: 64px;
+            padding: 3px 5px;
+        }
+        .tool-delete-btn {
+            background-color: #dc3545;
+            padding: 3px 8px;
+            font-size: 13px;
+            margin-right: 0;
+            flex-shrink: 0;
+        }
+        .tool-delete-btn:hover {
+            background-color: #b02a37;
+        }
+        .tool-restore-btn {
+            background-color: #6c757d;
+            padding: 3px 8px;
+            font-size: 13px;
+            margin-right: 0;
+            flex-shrink: 0;
+        }
+        .tool-restore-btn:hover {
+            background-color: #545b62;
+        }
+        .tool-info.tool-deleted {
+            opacity: 0.55;
+            background-color: #f8f9fa;
+        }
+        .tool-info.tool-deleted .tool-row-main {
+            text-decoration: line-through;
+        }
+        .tool-deleted-label {
+            color: #dc3545;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+        .drill-panel {
+            margin-top: 6px;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .drill-panel.drill-ok {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+        .drill-panel.drill-warn {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+        }
+        .drill-panel.drill-applied {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+        }
+        .drill-panel.drill-info {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+        .drill-dia-input {
+            width: 58px;
+            padding: 2px 4px;
+            font-size: 13px;
+        }
+        .drill-action-btn {
+            padding: 4px 10px;
+            font-size: 12px;
+            margin-top: 4px;
+            margin-right: 6px;
+            background-color: #d97706;
+        }
+        .drill-action-btn:hover {
+            background-color: #b45309;
+        }
+        .drill-undo-btn {
+            padding: 4px 10px;
+            font-size: 12px;
+            margin-top: 4px;
+            margin-right: 6px;
+            background-color: #6c757d;
+        }
+        .drill-undo-btn:hover {
+            background-color: #545b62;
+        }
         .history-section {
             margin: 0 20px 20px 20px;
             padding: 15px;
@@ -208,6 +331,15 @@
         </div>
 
         <div class="results-section">
+            <div class="material-toolbar">
+                <label for="materialSelect"><strong>Medžiaga:</strong></label>
+                <select id="materialSelect" onchange="onMaterialChange(this.value)">
+                    <option value="aluminum">Aliuminis (GARANT 114150)</option>
+                    <option value="steel">Plienas (GARANT 114150)</option>
+                    <option value="inox">Nerūdijantis plienas / INOX (GARANT 114400)</option>
+                </select>
+                <button id="fixAllDrillsBtn" class="fix-all-drills-btn" onclick="applyAllDrillFixes()" style="display: none;">Pataisyti visus grąžtus</button>
+            </div>
             <div id="results">
                 <p>Analizės rezultatai bus rodomi čia.</p>
             </div>
@@ -233,6 +365,133 @@
         let analyzedToolData = {}; // Globalus kintamasis analizuotiems įrankio duomenims
         let analysisHistory = []; // Laikina istorija – išnyksta perkrovus puslapį
         const MAX_HISTORY_ITEMS = 10;
+        let selectedMaterial = 'aluminum';
+        const DRILL_TOLERANCE = 0.15;
+
+        const DRILL_MATERIALS = {
+            aluminum: {
+                label: 'Aliuminis (GARANT 114150)',
+                vc: 45,
+                minD: 2,
+                maxD: 14,
+                getFz: d => (d < 5 ? 0.015 : d < 8 ? 0.035 : d < 12 ? 0.05 : 0.08)
+            },
+            steel: {
+                label: 'Plienas (GARANT 114150)',
+                vc: 25,
+                minD: 2,
+                maxD: 14,
+                getFz: d => (d < 5 ? 0.015 : d < 8 ? 0.035 : d < 12 ? 0.05 : 0.08)
+            },
+            inox: {
+                label: 'Nerūdijantis plienas / INOX (GARANT 114400)',
+                vc: 12,
+                minD: 2,
+                maxD: 11,
+                getFz: d => (d < 3 ? 0.015 : d < 5 ? 0.03 : d < 8 ? 0.07 : 0.1)
+            }
+        };
+
+        function getRecommendedDrillParams(diameter, material = selectedMaterial) {
+            if (!Number.isFinite(diameter) || diameter <= 0) return null;
+            const cfg = DRILL_MATERIALS[material] || DRILL_MATERIALS.aluminum;
+            if (diameter < cfg.minD || diameter > cfg.maxD) {
+                return { outOfRange: true, minD: cfg.minD, maxD: cfg.maxD, label: cfg.label };
+            }
+            const sRaw = (cfg.vc * 1000) / (3.14 * diameter);
+            const fz = cfg.getFz(diameter);
+            return {
+                outOfRange: false,
+                s: Math.round(sRaw),
+                f: Math.round(sRaw * 2 * fz),
+                q: Number((diameter * 0.5).toFixed(2)),
+                label: cfg.label
+            };
+        }
+
+        function formatCncDecimal(num) {
+            const rounded = Number(Number(num).toFixed(2));
+            return Number.isInteger(rounded) ? `${rounded}.` : `${rounded}`;
+        }
+
+        function detectMaterialFromLines(lines, limitIndex = 20) {
+            const maxIdx = Math.min(lines.length, Math.max(limitIndex, 20));
+            for (let i = 0; i < maxIdx; i++) {
+                const line = lines[i];
+                if (!/\bMATERIAL\b/i.test(line)) continue;
+                if (/STAINLESS|INOX|304|316/i.test(line)) return 'inox';
+                if (/ALUMIN|\bALU\b/i.test(line)) return 'aluminum';
+                if (/STEEL|PLIEN|S355|S235|C45|42CRMO/i.test(line)) return 'steel';
+            }
+            return null;
+        }
+
+        function parseHeaderToolDiameters(lines, limitIndex) {
+            const diameters = {};
+            const maxIdx = Math.min(lines.length, limitIndex > 0 ? limitIndex : lines.length);
+            const diaRegex = /\(\s*T(\d+)\s*\|[^)]*TOOL\s+DIA\.?\s*[-:=]?\s*(\d+(?:\.\d+)?)/i;
+            for (let i = 0; i < maxIdx; i++) {
+                const match = lines[i].match(diaRegex);
+                if (match) {
+                    const toolNum = parseInt(match[1], 10);
+                    const dia = parseFloat(match[2]);
+                    if (Number.isFinite(dia) && dia > 0) {
+                        diameters[toolNum] = dia;
+                    }
+                }
+            }
+            return diameters;
+        }
+
+        function extractDrillDiameter(toolInfo, headerToolDiameters = {}) {
+            const headerDia = headerToolDiameters[toolInfo.originalToolId];
+            if (Number.isFinite(headerDia) && headerDia > 0) {
+                return headerDia;
+            }
+            const name = (toolInfo.name || '').trim();
+            if (!name) return null;
+            if (/^\s*\d+(?:[.,]\d+)?\s*-\s*\d+/.test(name)) {
+                return null;
+            }
+            const directMatch = name.match(/^(?:[DØΦ]\s*)?(\d+(?:[.,]\d+)?)\s*(?:mm\b|gr\b|drill\b|grazt|$)/i)
+                || name.match(/\b(\d+(?:[.,]\d+)?)\s*(?:mm\b|gr\b|drill\b)/i);
+            if (directMatch) {
+                const dia = parseFloat(directMatch[1].replace(',', '.'));
+                return Number.isFinite(dia) && dia > 0 ? dia : null;
+            }
+            return null;
+        }
+
+        function evaluateDrillTool(toolInfo, material = selectedMaterial) {
+            if (!toolInfo || !toolInfo.isDrillCycle) return null;
+            if (!toolInfo.drillDiameter) {
+                return { status: 'no-diameter' };
+            }
+            const rec = getRecommendedDrillParams(toolInfo.drillDiameter, material);
+            if (!rec || rec.outOfRange) {
+                return { status: 'out-of-range', rec };
+            }
+            const actualS = toolInfo.sLineIndexes && toolInfo.sLineIndexes.length > 0 ? toolInfo.sLineIndexes[0].value : null;
+            const firstWithF = (toolInfo.drillCycleLines || []).find(c => c.f !== null);
+            const firstWithQ = (toolInfo.drillCycleLines || []).find(c => c.q !== null);
+            const actualF = firstWithF ? firstWithF.f : null;
+            const actualQ = firstWithQ ? firstWithQ.q : null;
+
+            const sMismatch = actualS !== null && Math.abs(actualS - rec.s) / rec.s > DRILL_TOLERANCE;
+            const fMismatch = actualF !== null && Math.abs(actualF - rec.f) / rec.f > DRILL_TOLERANCE;
+            const qMismatch = actualQ === null || Math.abs(actualQ - rec.q) / rec.q > DRILL_TOLERANCE;
+
+            return {
+                status: (sMismatch || fMismatch || qMismatch) ? 'mismatch' : 'ok',
+                rec,
+                actualS,
+                actualF,
+                actualQ,
+                sMismatch,
+                fMismatch,
+                qMismatch
+            };
+        }
 
         function escapeHtml(value) {
             return String(value)
@@ -361,6 +620,11 @@
             const lines = originalCncLines;
             analyzedToolData = {}; // Atstatome duomenis kiekvienai analizei
 
+            const materialSelectEl = document.getElementById('materialSelect');
+            if (materialSelectEl && DRILL_MATERIALS[materialSelectEl.value]) {
+                selectedMaterial = materialSelectEl.value;
+            }
+
             let activeToolInstanceId = null; // Globalus kintamasis dabartinės aktyvios įrankio instancijos ID
             let potentialToolName = "";
 
@@ -369,6 +633,10 @@
             const hValueRegex = /(?:^|[^A-Za-z])H\s*(\d+)(?=[A-Za-z]|\b)/i; // Regex H reikšmei
             const dValueRegex = /D(\d+)\b/g; // Regex D reikšmei, su žodžio riba, globaliai
             const zDepthRegex = /Z(-?\d*\.?\d+)/; // Regex Z gylio reikšmei (pvz., Z-10.0, Z.5, Z-.9)
+            const sValueRegex = /(?:^|[^A-Za-z])S\s*(\d+(?:\.\d+)?)/i;
+            const drillCycleRegex = /\bG0*(73|83)(?=[A-Za-z]|\b)/i;
+            const fValueRegex = /(?:^|[^A-Za-z])F\s*(\d+(?:\.\d*)?|\.\d+)/i;
+            const qValueRegex = /(?:^|[^A-Za-z])Q\s*(\d+(?:\.\d*)?|\.\d+)/i;
             const commentRegex = /\((.*?)\)/; // Regex komentarui
 
             let startIndex = 0;
@@ -378,6 +646,15 @@
                     break;
                 }
             }
+
+            const detectedMaterial = detectMaterialFromLines(lines, startIndex || 20);
+            if (detectedMaterial) {
+                selectedMaterial = detectedMaterial;
+                if (materialSelectEl) {
+                    materialSelectEl.value = detectedMaterial;
+                }
+            }
+            const headerToolDiameters = parseHeaderToolDiameters(lines, startIndex);
 
             for (let i = startIndex; i < lines.length; i++) {
                 const line = lines[i];
@@ -409,7 +686,13 @@
                         maxDepth: 0,
                         lineNumber: i + 1,
                         hLineIndexes: [],
-                        dLineIndexes: []
+                        dLineIndexes: [],
+                        deleted: false,
+                        sLineIndexes: [],
+                        isDrillCycle: false,
+                        drillCycleLines: [],
+                        drillDiameter: null,
+                        targetDrillParams: null
                     };
                     potentialToolName = ""; // Išvalome potencialų pavadinimą po panaudojimo
                 }
@@ -434,6 +717,27 @@
                         analyzedToolData[activeToolInstanceId].dLineIndexes.push({ value: parseInt(dMatch[1]), index: i });
                     }
 
+                    const sMatch = strippedLine.match(sValueRegex);
+                    if (sMatch) {
+                        toolInfoForActiveInstance.sLineIndexes.push({
+                            index: i,
+                            value: parseFloat(sMatch[1])
+                        });
+                    }
+
+                    const cycleMatch = strippedLine.match(drillCycleRegex);
+                    if (cycleMatch) {
+                        toolInfoForActiveInstance.isDrillCycle = true;
+                        const fMatch = strippedLine.match(fValueRegex);
+                        const qMatch = strippedLine.match(qValueRegex);
+                        toolInfoForActiveInstance.drillCycleLines.push({
+                            index: i,
+                            cycle: `G${cycleMatch[1]}`,
+                            f: fMatch ? parseFloat(fMatch[1]) : null,
+                            q: qMatch ? parseFloat(qMatch[1]) : null
+                        });
+                    }
+
                     const zMatch = strippedLine.match(zDepthRegex); // Ieškome Z išvalytoje eilutėje
                     if (zMatch) {
                         const zValue = parseFloat(zMatch[1]);
@@ -446,21 +750,122 @@
                 }
             }
 
-            // Rezultatų atvaizdavimas
+            for (const toolInstanceId in analyzedToolData) {
+                const toolInfo = analyzedToolData[toolInstanceId];
+                if (toolInfo.isDrillCycle) {
+                    toolInfo.drillDiameter = extractDrillDiameter(toolInfo, headerToolDiameters);
+                }
+            }
+
+            renderResults();
+
+            if (saveToHistory && programText.trim()) {
+                addToAnalysisHistory(programText);
+            }
+        }
+
+        function renderDrillPanel(toolInstanceId, toolInfo) {
+            if (!toolInfo.isDrillCycle || toolInfo.deleted) return '';
+
+            const cycles = [...new Set((toolInfo.drillCycleLines || []).map(c => c.cycle))].join('/');
+            const diaVal = toolInfo.drillDiameter !== null ? toolInfo.drillDiameter : '';
+            const diaControl = `<label>Grąžtas (${escapeHtml(cycles)}) Ø <input type="number" step="0.1" min="0.1" class="drill-dia-input" value="${escapeHtml(diaVal)}" onchange="updateDrillDiameter('${toolInstanceId}', this.value)"> mm</label>`;
+
+            if (toolInfo.targetDrillParams) {
+                const t = toolInfo.targetDrillParams;
+                return `
+                    <div class="drill-panel drill-applied">
+                        <div>${diaControl}</div>
+                        <div>✓ Bus pakeista į: <strong>S${t.s} F${formatCncDecimal(t.f)} Q${formatCncDecimal(t.q)}</strong></div>
+                        <button class="drill-undo-btn" onclick="clearDrillFix('${toolInstanceId}')">Atšaukti</button>
+                    </div>
+                `;
+            }
+
+            const evaluation = evaluateDrillTool(toolInfo, selectedMaterial);
+            if (!evaluation || evaluation.status === 'no-diameter') {
+                return `
+                    <div class="drill-panel drill-info">
+                        <div>${diaControl}</div>
+                        <div>Gręžimo ciklas aptiktas — įveskite grąžto Ø (mm) greičių kontrolei.</div>
+                    </div>
+                `;
+            }
+
+            if (evaluation.status === 'out-of-range') {
+                return `
+                    <div class="drill-panel drill-info">
+                        <div>${diaControl}</div>
+                        <div>Ø ${toolInfo.drillDiameter} mm už lentelės ribų (${evaluation.rec.minD}–${evaluation.rec.maxD} mm).</div>
+                    </div>
+                `;
+            }
+
+            const rec = evaluation.rec;
+            const sStr = evaluation.actualS !== null ? `S${evaluation.actualS}` : 'S—';
+            const fStr = evaluation.actualF !== null ? `F${formatCncDecimal(evaluation.actualF)}` : 'F—';
+            const qStr = evaluation.actualQ !== null ? `Q${formatCncDecimal(evaluation.actualQ)}` : 'Q—';
+
+            if (evaluation.status === 'ok') {
+                return `
+                    <div class="drill-panel drill-ok">
+                        <div>${diaControl} — ✓ Greičiai atitinka lentelę (${sStr} ${fStr} ${qStr})</div>
+                    </div>
+                `;
+            }
+
+            const mismatchParts = [];
+            if (evaluation.sMismatch) mismatchParts.push(`S: ${evaluation.actualS ?? '—'} → ${rec.s}`);
+            if (evaluation.fMismatch) mismatchParts.push(`F: ${evaluation.actualF !== null ? formatCncDecimal(evaluation.actualF) : '—'} → ${formatCncDecimal(rec.f)}`);
+            if (evaluation.qMismatch) mismatchParts.push(`Q: ${evaluation.actualQ !== null ? formatCncDecimal(evaluation.actualQ) : '—'} → ${formatCncDecimal(rec.q)}`);
+
+            return `
+                <div class="drill-panel drill-warn">
+                    <div>${diaControl}</div>
+                    <div>⚠️ Neatitinka lentelės (${escapeHtml(mismatchParts.join(', '))})</div>
+                    <button class="drill-action-btn" onclick="applyDrillFix('${toolInstanceId}')">Pakeisti į S${rec.s} F${formatCncDecimal(rec.f)} Q${formatCncDecimal(rec.q)}</button>
+                </div>
+            `;
+        }
+
+        function renderResults() {
             const resultsDiv = document.getElementById('results');
+            const fixAllBtn = document.getElementById('fixAllDrillsBtn');
             let resultsHtml = '<h2>Analizės rezultatai:</h2>';
 
-            if (Object.keys(analyzedToolData).length === 0) {
+            const keys = Object.keys(analyzedToolData);
+            let pendingFixCount = 0;
+
+            if (keys.length === 0) {
                 resultsHtml += '<p>Nerasta jokių įrankių ar Z gylio reikšmių.</p>';
             } else {
                 resultsHtml += '<ul>';
-                for (const toolInstanceId in analyzedToolData) {
+                for (const toolInstanceId of keys) {
                     const toolInfo = analyzedToolData[toolInstanceId];
+                    if (!toolInfo.deleted && toolInfo.isDrillCycle && !toolInfo.targetDrillParams) {
+                        const ev = evaluateDrillTool(toolInfo, selectedMaterial);
+                        if (ev && ev.status === 'mismatch') {
+                            pendingFixCount++;
+                        }
+                    }
+
+                    const deletedClass = toolInfo.deleted ? ' tool-deleted' : '';
+                    const actionBtn = toolInfo.deleted
+                        ? `<button class="tool-restore-btn" title="Atstatyti įrankį" onclick="toggleDeleteTool('${toolInstanceId}')">Atstatyti</button>`
+                        : `<button class="tool-delete-btn" title="Ištrinti įrankį iš programos" onclick="toggleDeleteTool('${toolInstanceId}')">✕</button>`;
+
                     resultsHtml += `
-                        <li class="tool-info" data-tool-instance-id="${toolInstanceId}">
-                            Įrankis: <input type="number" class="tool-number-input" value="${toolInfo.currentToolId}" oninput="updateToolInfo('${toolInstanceId}', this.value)" onchange="updateToolInfo('${toolInstanceId}', this.value)">
-                            ${renderHBadge(toolInfo)}
-                            ${toolInfo.name ? `(${escapeHtml(toolInfo.name)})` : ''}: Z <span class="depth">${toolInfo.maxDepth.toFixed(2)}</span> (Eilutė: ${toolInfo.lineNumber})
+                        <li class="tool-info${deletedClass}" data-tool-instance-id="${toolInstanceId}">
+                            <div class="tool-row-header">
+                                <div class="tool-row-main">
+                                    Įrankis: <input type="number" class="tool-number-input" value="${toolInfo.currentToolId}" ${toolInfo.deleted ? 'disabled' : ''} oninput="updateToolInfo('${toolInstanceId}', this.value)" onchange="updateToolInfo('${toolInstanceId}', this.value)">
+                                    ${renderHBadge(toolInfo)}
+                                    ${toolInfo.name ? `(${escapeHtml(toolInfo.name)})` : ''}: Z <span class="depth">${toolInfo.maxDepth.toFixed(2)}</span> (Eilutė: ${toolInfo.lineNumber})
+                                    ${toolInfo.deleted ? '<span class="tool-deleted-label">(Pašalinta)</span>' : ''}
+                                </div>
+                                ${actionBtn}
+                            </div>
+                            ${renderDrillPanel(toolInstanceId, toolInfo)}
                         </li>
                     `;
                 }
@@ -469,9 +874,67 @@
 
             resultsDiv.innerHTML = resultsHtml;
 
-            if (saveToHistory && programText.trim()) {
-                addToAnalysisHistory(programText);
+            if (fixAllBtn) {
+                if (pendingFixCount > 0) {
+                    fixAllBtn.textContent = `Pataisyti visus grąžtus (${pendingFixCount})`;
+                    fixAllBtn.style.display = 'inline-block';
+                } else {
+                    fixAllBtn.style.display = 'none';
+                }
             }
+        }
+
+        function onMaterialChange(material) {
+            if (!DRILL_MATERIALS[material]) return;
+            selectedMaterial = material;
+            for (const id in analyzedToolData) {
+                analyzedToolData[id].targetDrillParams = null;
+            }
+            renderResults();
+        }
+
+        function updateDrillDiameter(toolInstanceId, newVal) {
+            const toolInfo = analyzedToolData[toolInstanceId];
+            if (!toolInfo) return;
+            const parsed = parseFloat(String(newVal).replace(',', '.'));
+            toolInfo.drillDiameter = (Number.isFinite(parsed) && parsed > 0) ? parsed : null;
+            toolInfo.targetDrillParams = null;
+            renderResults();
+        }
+
+        function applyDrillFix(toolInstanceId) {
+            const toolInfo = analyzedToolData[toolInstanceId];
+            if (!toolInfo || toolInfo.deleted) return;
+            const ev = evaluateDrillTool(toolInfo, selectedMaterial);
+            if (!ev || !ev.rec || ev.rec.outOfRange) return;
+            toolInfo.targetDrillParams = { s: ev.rec.s, f: ev.rec.f, q: ev.rec.q };
+            renderResults();
+        }
+
+        function clearDrillFix(toolInstanceId) {
+            const toolInfo = analyzedToolData[toolInstanceId];
+            if (!toolInfo) return;
+            toolInfo.targetDrillParams = null;
+            renderResults();
+        }
+
+        function applyAllDrillFixes() {
+            for (const id in analyzedToolData) {
+                const toolInfo = analyzedToolData[id];
+                if (toolInfo.deleted || !toolInfo.isDrillCycle) continue;
+                const ev = evaluateDrillTool(toolInfo, selectedMaterial);
+                if (ev && ev.status === 'mismatch') {
+                    toolInfo.targetDrillParams = { s: ev.rec.s, f: ev.rec.f, q: ev.rec.q };
+                }
+            }
+            renderResults();
+        }
+
+        function toggleDeleteTool(toolInstanceId) {
+            const toolInfo = analyzedToolData[toolInstanceId];
+            if (!toolInfo) return;
+            toolInfo.deleted = !toolInfo.deleted;
+            renderResults();
         }
 
         function updateToolInfo(toolInstanceId, newToolNumber) {
@@ -597,6 +1060,59 @@
                         }
                     });
                 }
+
+                // Atnaujinti grąžto S, F ir Q parametrus, jei vartotojas pritaikė pataisymą
+                if (toolInfo.targetDrillParams) {
+                    const target = toolInfo.targetDrillParams;
+                    if (toolInfo.sLineIndexes) {
+                        toolInfo.sLineIndexes.forEach(sItem => {
+                            if (newCncLines[sItem.index]) {
+                                const sRegex = /(^|[^A-Za-z])S(\s*)\d+(?:\.\d*)?/gi;
+                                newCncLines[sItem.index] = replaceOutsideComments(
+                                    newCncLines[sItem.index],
+                                    sRegex,
+                                    (match, p1, p2) => `${p1}S${p2}${target.s}`
+                                );
+                            }
+                        });
+                    }
+                    if (toolInfo.drillCycleLines) {
+                        const formattedF = formatCncDecimal(target.f);
+                        const formattedQ = formatCncDecimal(target.q);
+                        toolInfo.drillCycleLines.forEach(cycleItem => {
+                            const line = newCncLines[cycleItem.index];
+                            if (!line) return;
+                            let updatedLine = replaceOutsideComments(
+                                line,
+                                /(^|[^A-Za-z])F(\s*)(?:\d+(?:\.\d*)?|\.\d+)/gi,
+                                (match, p1, p2) => `${p1}F${p2}${formattedF}`
+                            );
+                            if (/(^|[^A-Za-z])Q\s*(?:\d+(?:\.\d*)?|\.\d+)/i.test(stripComments(updatedLine))) {
+                                updatedLine = replaceOutsideComments(
+                                    updatedLine,
+                                    /(^|[^A-Za-z])Q(\s*)(?:\d+(?:\.\d*)?|\.\d+)/gi,
+                                    (match, p1, p2) => `${p1}Q${p2}${formattedQ}`
+                                );
+                            } else if (/(^|[^A-Za-z])F\s*(?:\d+(?:\.\d*)?|\.\d+)/i.test(stripComments(updatedLine))) {
+                                updatedLine = replaceOutsideComments(
+                                    updatedLine,
+                                    /(^|[^A-Za-z])(F\s*(?:\d+(?:\.\d*)?|\.\d+))/i,
+                                    (match, p1, fPart) => `${p1}Q${formattedQ} ${fPart}`
+                                );
+                            } else {
+                                const commentIdx = updatedLine.search(/\(|\;/);
+                                if (commentIdx !== -1) {
+                                    const before = updatedLine.slice(0, commentIdx).trimEnd();
+                                    const commentPart = updatedLine.slice(commentIdx);
+                                    updatedLine = `${before} Q${formattedQ} ${commentPart}`;
+                                } else {
+                                    updatedLine = `${updatedLine.trimEnd()} Q${formattedQ}`;
+                                }
+                            }
+                            newCncLines[cycleItem.index] = updatedLine;
+                        });
+                    }
+                }
             }
 
             return newCncLines;
@@ -604,6 +1120,15 @@
 
         function generateNewCncProgram() {
             let newCncLines = getUpdatedLinesBase();
+            const hasDeleted = Object.values(analyzedToolData).some(t => t.deleted);
+            if (hasDeleted) {
+                const { headerLines, toolBlocks, footerLines } = getActiveProgramSegments(newCncLines);
+                newCncLines = [
+                    ...headerLines,
+                    ...toolBlocks.flatMap(b => b.lines),
+                    ...footerLines
+                ];
+            }
             newCncLines = applyProgramOutputRules(newCncLines);
             return newCncLines.join('\r\n');
         }
@@ -621,10 +1146,16 @@
                 return { headerLines: lines, toolBlocks: [], footerLines: [] };
             }
 
+            const programNameCommentRegex = /^\(\s*T\d+[A-Za-z0-9.-]*(?:_[A-Za-z0-9.-]+)+\s*\)$/i;
+
             const toolStartIndices = sortedTools.map(tool => {
                 let start = tool.lineNumber - 1;
                 let cur = start - 1;
                 while (cur >= 0) {
+                    const trimmed = lines[cur].trim();
+                    if (programNameCommentRegex.test(trimmed)) {
+                        break;
+                    }
                     const stripped = stripComments(lines[cur]);
                     if (stripped === '') {
                         start = cur;
@@ -657,7 +1188,9 @@
                     end = m30Index !== -1 ? m30Index + 1 : lines.length;
                 }
                 toolBlocks.push({
+                    id: sortedTools[i].id,
                     name: sortedTools[i].name,
+                    deleted: !!analyzedToolData[sortedTools[i].id].deleted,
                     lines: lines.slice(start, end)
                 });
             }
@@ -667,22 +1200,83 @@
             return { headerLines, toolBlocks, footerLines };
         }
 
+        function getActiveProgramSegments(updatedLines) {
+            const { headerLines, toolBlocks, footerLines } = segmentCncProgram(updatedLines);
+            if (!toolBlocks.some(b => b.deleted)) {
+                return { headerLines, toolBlocks, footerLines };
+            }
+
+            const activeBlocks = toolBlocks
+                .filter(b => !b.deleted)
+                .map(b => ({ ...b, lines: [...b.lines] }));
+
+            if (activeBlocks.length === 0) {
+                throw new Error('Klaida: Pašalinti visi įrankiai — nėra ko kopijuoti!');
+            }
+
+            const origLast = toolBlocks[toolBlocks.length - 1];
+            if (origLast && origLast.deleted) {
+                const m30DetectRegex = /(^|[^A-Za-z0-9])M\s*30(?![0-9])/i;
+                const m01DetectRegex = /(^|[^A-Za-z0-9])M\s*0*1(?![0-9])/i;
+                const tableMoveRegex = /^\s*(G91\s+)?G28\s+(?:X0\.\s+)?Y0\.(?:\s+A0\.)?\s*$/i;
+
+                let origM30Idx = -1;
+                for (let i = origLast.lines.length - 1; i >= 0; i--) {
+                    if (m30DetectRegex.test(stripComments(origLast.lines[i]))) {
+                        origM30Idx = i;
+                        break;
+                    }
+                }
+
+                if (origM30Idx !== -1) {
+                    const endingM30Line = origLast.lines[origM30Idx];
+                    const endingTableMoves = [];
+                    for (let i = origM30Idx - 1; i >= 0; i--) {
+                        if (tableMoveRegex.test(stripComments(origLast.lines[i]))) {
+                            endingTableMoves.unshift(origLast.lines[i]);
+                        } else {
+                            break;
+                        }
+                    }
+
+                    const endingLines = [...endingTableMoves, endingM30Line];
+                    const newLast = activeBlocks[activeBlocks.length - 1];
+                    let newM01Idx = -1;
+                    for (let i = newLast.lines.length - 1; i >= 0; i--) {
+                        if (m01DetectRegex.test(stripComments(newLast.lines[i]))) {
+                            newM01Idx = i;
+                            break;
+                        }
+                    }
+
+                    if (newM01Idx !== -1) {
+                        newLast.lines.splice(newM01Idx, 1, ...endingLines);
+                    } else {
+                        newLast.lines.push(...endingLines);
+                    }
+                }
+            }
+
+            return { headerLines, toolBlocks: activeBlocks, footerLines };
+        }
+
         function generateG55CncProgram() {
             const g54DetectRegex = /(^|[^A-Za-z0-9])G\s*0*54(?!\.[0-9]|\s*P[0-9]|\d)/i;
             const g55DetectRegex = /(^|[^A-Za-z0-9])G\s*0*55(?!\.[0-9]|\s*P[0-9]|\d)/i;
 
-            const hasG54 = originalCncLines.some(line => g54DetectRegex.test(stripComments(line)));
+            const updatedLines = getUpdatedLinesBase();
+            const { headerLines, toolBlocks, footerLines } = getActiveProgramSegments(updatedLines);
+            const activeCheckLines = [...headerLines, ...toolBlocks.flatMap(b => b.lines)];
+
+            const hasG54 = activeCheckLines.some(line => g54DetectRegex.test(stripComments(line)));
             if (!hasG54) {
                 throw new Error('Klaida: Programoje nerasta G54 komandų!');
             }
 
-            const hasG55 = originalCncLines.some(line => g55DetectRegex.test(stripComments(line)));
+            const hasG55 = activeCheckLines.some(line => g55DetectRegex.test(stripComments(line)));
             if (hasG55) {
                 throw new Error('Klaida: Programoje jau yra G55 komandų!');
             }
-
-            const updatedLines = getUpdatedLinesBase();
-            const { headerLines, toolBlocks, footerLines } = segmentCncProgram(updatedLines);
 
             const tableMoveRegex = /^\s*(G91\s+)?G28\s+(?:X0\.\s+)?Y0\.(?:\s+A0\.)?\s*$/i;
             const m30Regex = /(^|[^A-Za-z0-9])M\s*30(?![0-9])/gi;
@@ -774,7 +1368,7 @@
                 return;
             }
 
-            const toolCount = Object.keys(analyzedToolData).length;
+            const toolCount = Object.values(analyzedToolData).filter(t => !t.deleted).length;
 
             navigator.clipboard.writeText(newProgramText)
                 .then(() => {
@@ -789,6 +1383,8 @@
         function clearCncProgramInput() {
             document.getElementById('cncProgramInput').value = '';
             document.getElementById('results').innerHTML = '<p>Analizės rezultatai bus rodomi čia.</p>';
+            const fixAllBtn = document.getElementById('fixAllDrillsBtn');
+            if (fixAllBtn) fixAllBtn.style.display = 'none';
             originalCncLines = [];
             analyzedToolData = {};
         }
