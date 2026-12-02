@@ -26,5 +26,13 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "text/plain": [".nc", ".cnc", ".tap"]
+      }
+    }
   ]
 }

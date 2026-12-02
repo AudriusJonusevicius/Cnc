@@ -303,6 +303,57 @@
         .history-clear-button:hover {
             background-color: #545b62;
         }
+        .loaded-file-banner {
+            display: none;
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            background: #e8f1fb;
+            border: 1px solid #b6d4fe;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #084298;
+        }
+        .drop-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 86, 179, 0.14);
+            border: 3px dashed #0056b3;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        body.drop-zone-active .drop-overlay {
+            display: flex;
+        }
+        .drop-overlay-box {
+            background: #fff;
+            color: #0056b3;
+            padding: 18px 26px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+        }
+        .open-file-btn {
+            background-color: #495057;
+        }
+        .open-file-btn:hover {
+            background-color: #343a40;
+        }
+        .save-usb-btn {
+            background-color: #198754;
+        }
+        .save-usb-btn:hover {
+            background-color: #146c43;
+        }
+        .save-g55-usb-btn {
+            background-color: #0d9488;
+        }
+        .save-g55-usb-btn:hover {
+            background-color: #0f766e;
+        }
         @media (max-width: 800px) {
             .main-content {
                 flex-direction: column;
@@ -319,12 +370,18 @@
     </style>
 </head>
 <body>
+    <div id="dropOverlay" class="drop-overlay">
+        <div class="drop-overlay-box">Paleiskite .NC failą čia — bus nuskaitytas tik skaitymui</div>
+    </div>
     <h1>CNC Programos Analizatorius</h1>
 
     <div class="main-content">
         <div class="input-section">
-            <textarea id="cncProgramInput" placeholder="Įklijuokite CNC programą čia..."></textarea>
+            <div id="loadedFileBanner" class="loaded-file-banner"></div>
+            <textarea id="cncProgramInput" placeholder="Įklijuokite CNC programą arba nutempkite .NC failą čia..."></textarea>
             <div class="input-buttons">
+                <input type="file" id="cncFileInput" accept=".nc,.cnc,.tap,.txt,text/plain" style="display: none" onchange="handleFileInputChange(event)">
+                <button type="button" class="open-file-btn" onclick="triggerFileOpen()">Atidaryti .NC failą</button>
                 <button onclick="analyzeCncProgram()">Analizuoti programą</button>
                 <button onclick="clearCncProgramInput()">Išvalyti programą</button>
             </div>
@@ -344,6 +401,8 @@
                 <p>Analizės rezultatai bus rodomi čia.</p>
             </div>
             <div class="results-buttons">
+                <button id="saveUsbBtn" class="save-usb-btn" onclick="saveNewCncProgramToFile()">Išsaugoti failą (į USB)</button>
+                <button id="saveG55UsbBtn" class="save-g55-usb-btn" onclick="saveG55CncProgramToFile()">Išsaugoti su G55 (į USB)</button>
                 <button onclick="copyNewCncProgram()">Kopijuoti redaguotą kodą</button>
                 <button id="copyG55Btn" onclick="copyG55CncProgram()">Pridėti G55 ir kopijuoti</button>
                 <span id="copyFeedback" class="feedback-message"></span>
@@ -367,6 +426,7 @@
         const MAX_HISTORY_ITEMS = 10;
         let selectedMaterial = 'aluminum';
         const DRILL_TOLERANCE = 0.15;
+        let currentFileName = null;
 
         const DRILL_MATERIALS = {
             aluminum: {
@@ -568,6 +628,8 @@
             const historyItem = analysisHistory.find(item => item.id === historyItemId);
             if (!historyItem) return;
 
+            currentFileName = null;
+            updateLoadedFileBanner();
             document.getElementById('cncProgramInput').value = historyItem.programText;
             analyzeCncProgram(false);
         }
@@ -1380,13 +1442,248 @@
                 });
         }
 
+        function updateLoadedFileBanner() {
+            const banner = document.getElementById('loadedFileBanner');
+            if (!banner) return;
+            if (currentFileName) {
+                banner.textContent = `📄 Atidarytas failas (tik skaitymui): ${currentFileName}`;
+                banner.style.display = 'block';
+            } else {
+                banner.textContent = '';
+                banner.style.display = 'none';
+            }
+        }
+
+        async function loadCncFileObject(file) {
+            if (!file) return;
+            const text = await file.text();
+            currentFileName = file.name || null;
+            document.getElementById('cncProgramInput').value = text;
+            updateLoadedFileBanner();
+            analyzeCncProgram(true);
+            showCopyFeedback(`Įkelta: ${file.name || 'failas'}`, false);
+        }
+
+        function triggerFileOpen() {
+            const input = document.getElementById('cncFileInput');
+            if (input) input.click();
+        }
+
+        async function handleFileInputChange(event) {
+            const input = event && event.target;
+            const file = input && input.files && input.files[0];
+            if (file) {
+                try {
+                    await loadCncFileObject(file);
+                } catch (err) {
+                    console.error('Klaida nuskaitant failą:', err);
+                    showCopyFeedback('Nepavyko nuskaityti failo!', true);
+                }
+            }
+            if (input) input.value = '';
+        }
+
+        function getSuggestedSaveFileName(isG55 = false) {
+            let stem = '';
+            let ext = '.NC';
+
+            if (currentFileName && currentFileName.trim()) {
+                const rawName = currentFileName.trim();
+                const dotIdx = rawName.lastIndexOf('.');
+                if (dotIdx > 0) {
+                    stem = rawName.slice(0, dotIdx);
+                    ext = rawName.slice(dotIdx);
+                } else {
+                    stem = rawName;
+                }
+            } else {
+                const rawTitle = getHistoryTitle(document.getElementById('cncProgramInput').value || '');
+                const sanitized = rawTitle.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim();
+                stem = (!sanitized || sanitized === 'Programa be pavadinimo') ? 'programa' : sanitized;
+            }
+
+            if (isG55 && !/(_g55)$/i.test(stem)) {
+                stem = `${stem}_G55`;
+            }
+
+            return `${stem}${ext}`;
+        }
+
+        async function saveTextToFile(content, suggestedName, formatSuccessMessage) {
+            if (typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function') {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        id: 'cnc-usb-export',
+                        suggestedName,
+                        types: [
+                            {
+                                description: 'CNC programa (.NC)',
+                                accept: { 'text/plain': ['.nc', '.cnc', '.tap', '.txt'] }
+                            }
+                        ]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(content);
+                    await writable.close();
+                    const savedName = handle.name || suggestedName;
+                    const msg = formatSuccessMessage
+                        ? formatSuccessMessage(savedName, false)
+                        : `Išsaugota: ${savedName}`;
+                    showCopyFeedback(msg, false);
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                    console.error('Klaida išsaugant failą:', err);
+                    showCopyFeedback('Klaida išsaugant failą!', true);
+                }
+                return;
+            }
+
+            try {
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = suggestedName;
+                if (document.body && typeof document.body.appendChild === 'function') {
+                    document.body.appendChild(link);
+                }
+                link.click();
+                if (document.body && typeof document.body.removeChild === 'function') {
+                    document.body.removeChild(link);
+                }
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                const msg = formatSuccessMessage
+                    ? formatSuccessMessage(suggestedName, true)
+                    : `Atsisiųsta: ${suggestedName}`;
+                showCopyFeedback(msg, false);
+            } catch (err) {
+                console.error('Klaida atsisiunčiant failą:', err);
+                showCopyFeedback('Klaida išsaugant failą!', true);
+            }
+        }
+
+        async function saveNewCncProgramToFile() {
+            if (!originalCncLines || originalCncLines.length === 0 || Object.keys(analyzedToolData).length === 0) {
+                showCopyFeedback('Pirma išanalizuokite programą!', true);
+                return;
+            }
+
+            let newProgram;
+            try {
+                newProgram = generateNewCncProgram();
+            } catch (err) {
+                showCopyFeedback(err.message, true);
+                return;
+            }
+
+            const suggestedName = getSuggestedSaveFileName(false);
+            await saveTextToFile(
+                newProgram,
+                suggestedName,
+                (name, isFallback) => (isFallback ? `Atsisiųsta: ${name}` : `Išsaugota: ${name}`)
+            );
+        }
+
+        async function saveG55CncProgramToFile() {
+            if (!originalCncLines || originalCncLines.length === 0 || Object.keys(analyzedToolData).length === 0) {
+                showCopyFeedback('Pirma išanalizuokite programą!', true);
+                return;
+            }
+
+            let newProgramText;
+            try {
+                newProgramText = generateG55CncProgram();
+            } catch (err) {
+                showCopyFeedback(err.message, true);
+                return;
+            }
+
+            const toolCount = Object.values(analyzedToolData).filter(t => !t.deleted).length;
+            const suggestedName = getSuggestedSaveFileName(true);
+            await saveTextToFile(
+                newProgramText,
+                suggestedName,
+                (name, isFallback) => (isFallback
+                    ? `Atsisiųsta su G55: ${name} (Dubliuota įrankių: ${toolCount})`
+                    : `Išsaugota su G55: ${name} (Dubliuota įrankių: ${toolCount})`)
+            );
+        }
+
         function clearCncProgramInput() {
             document.getElementById('cncProgramInput').value = '';
             document.getElementById('results').innerHTML = '<p>Analizės rezultatai bus rodomi čia.</p>';
             const fixAllBtn = document.getElementById('fixAllDrillsBtn');
             if (fixAllBtn) fixAllBtn.style.display = 'none';
+            currentFileName = null;
+            updateLoadedFileBanner();
             originalCncLines = [];
             analyzedToolData = {};
+        }
+
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+            let dragDepth = 0;
+
+            const setDropActive = (active) => {
+                if (typeof document !== 'undefined' && document.body && document.body.classList) {
+                    document.body.classList.toggle('drop-zone-active', active);
+                }
+            };
+
+            window.addEventListener('dragenter', (e) => {
+                if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                    e.preventDefault();
+                    dragDepth++;
+                    setDropActive(true);
+                }
+            });
+
+            window.addEventListener('dragover', (e) => {
+                if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'copy';
+                }
+            });
+
+            window.addEventListener('dragleave', () => {
+                if (dragDepth > 0) dragDepth--;
+                if (dragDepth === 0) setDropActive(false);
+            });
+
+            window.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                dragDepth = 0;
+                setDropActive(false);
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) {
+                    try {
+                        await loadCncFileObject(file);
+                    } catch (err) {
+                        console.error('Klaida nuskaitant nutemptą failą:', err);
+                        showCopyFeedback('Nepavyko nuskaityti failo!', true);
+                    }
+                }
+            });
+
+            if (window.launchQueue && typeof window.launchQueue.setConsumer === 'function') {
+                window.launchQueue.setConsumer(async (launchParams) => {
+                    if (!launchParams || !launchParams.files || launchParams.files.length === 0) return;
+                    try {
+                        const fileHandle = launchParams.files[0];
+                        const file = await fileHandle.getFile();
+                        await loadCncFileObject(file);
+                    } catch (err) {
+                        console.error('Klaida atidarant failą per PWA:', err);
+                        showCopyFeedback('Nepavyko atidaryti failo!', true);
+                    }
+                });
+            }
+
+            if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof navigator.serviceWorker.register === 'function') {
+                const proto = window.location && window.location.protocol;
+                if (proto === 'https:' || proto === 'http:') {
+                    navigator.serviceWorker.register('/sw.js').catch(() => {});
+                }
+            }
         }
     </script>
 </body>

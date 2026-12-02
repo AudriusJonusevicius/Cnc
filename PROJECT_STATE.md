@@ -1,7 +1,7 @@
 # CNC Programos Analizatoriaus Projekto Būsena (PROJECT_STATE)
 
 * **Atnaujinimo data:** 2026-12-02
-* **Būsena:** Visos suplanuotos funkcijos (įskaitant ID-009 ir ID-010) įdiegtos ir patikrintos (12/12 + 8/8 testų praėjo); projektas paruoštas GitHub ir Vercel diegimui.
+* **Būsena:** Visos suplanuotos funkcijos (įskaitant ID-009, ID-010, failų įkėlimą ir saugų išsaugojimą į USB) įdiegtos ir patikrintos (12/12 + 8/8 + 8/8 testų praėjo); projektas veikia GitHub ir Vercel.
 
 ---
 
@@ -56,6 +56,10 @@
    - `G73` ir `G83` gręžimo ciklų aptikimas, diametro ištraukimas iš antraštės (`TOOL DIA.`) arba komentarų (su rankiniu pataisymo laukeliu), nuokrypių (>15 %) įspėjimas ir vieno paspaudimo `S`, `F`, `Q` pakeitimas (įskaitant `Pataisyti visus grąžtus` mygtuką).
    - Kiekvienam įrankiui pridėtas raudonas ištrynimo mygtukas `✕` (`toggleDeleteTool`) ir `Atstatyti`; šalinant paskutinį įrankį, `getActiveProgramSegments` saugiai perkelia `G28 Y0.` ir `M30` į naują paskutinį įrankį. Veikia tiek įprastam kopijavimui, tiek G55 dubliavimui.
    - Sukurtas ir patikrintas naujas testų rinkinys [`scratch/test_drill_and_delete.js`](file:///d:/_app/ai/cnc/scratch/test_drill_and_delete.js) (8/8 testų praėjo) bei pakartotinai patikrintas [`scratch/test_g55_sync.js`](file:///d:/_app/ai/cnc/scratch/test_g55_sync.js) (12/12 praėjo).
+7. **Saugus failų įkėlimas (tik skaitymui) ir išsaugojimas į USB:**
+   - Atnaujintas [`public/manifest.webmanifest`](file:///d:/_app/ai/cnc/public/manifest.webmanifest) su `file_handlers` (`.nc`, `.cnc`, `.tap`) ir sukurtas Network-First Service Worker [`public/sw.js`](file:///d:/_app/ai/cnc/public/sw.js), kad Windows 11 aplinkoje veiktų PWA diegimas ir *Open with → CNC Analizė*.
+   - [`public/index.html`](file:///d:/_app/ai/cnc/public/index.html) pridėtas viso lango **Drag & Drop** (su vizualia perdanga), mygtukas **„Atidaryti .NC failą“**, `window.launchQueue` vartotojas, aktyvaus failo juosta (`#loadedFileBanner`) bei mygtukai **„Išsaugoti failą (į USB)“** ir **„Išsaugoti su G55 (į USB)“** per `showSaveFilePicker({ id: 'cnc-usb-export' })` (su atsarginiu `Blob` atsisiuntimu). Originalūs laptopo failai tik nuskaitomi (`FileSystemFileHandle` rašymui nesaugomas).
+   - Sukurtas ir patikrintas testų rinkinys [`scratch/test_file_io.js`](file:///d:/_app/ai/cnc/scratch/test_file_io.js) (8/8 testų praėjo).
 
 ---
 
