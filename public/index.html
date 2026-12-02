@@ -99,7 +99,7 @@
         }
         .main-content {
             display: grid;
-            grid-template-columns: minmax(300px, 32%) minmax(0, 1fr);
+            grid-template-columns: minmax(260px, 26%) minmax(0, 1fr);
             gap: 16px;
             padding: 16px 20px;
             flex: 1;
@@ -138,10 +138,260 @@
             border-radius: 4px;
             font-size: 10px;
         }
+        .drop-zone-card {
+            padding: 10px 12px;
+            border: 1px dashed var(--border-strong);
+            border-radius: 6px;
+            background: rgba(8, 14, 29, 0.55);
+            color: var(--text-muted);
+            font-size: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+        }
+        .drop-zone-card:hover {
+            border-color: var(--cyan);
+            color: var(--cyan-text);
+            background: rgba(56, 189, 248, 0.06);
+        }
+        .input-buttons {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .program-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow-y: auto;
+            flex: 1;
+            margin-top: 10px;
+            min-height: 160px;
+        }
+        .program-empty {
+            color: var(--text-muted);
+            font-size: 12.5px;
+            margin: 6px 0;
+        }
+        .program-tile {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid transparent;
+            border-radius: 6px;
+            padding: 8px 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .program-tile:hover {
+            border-color: var(--border-strong);
+            background-color: #21293d;
+        }
+        .program-tile.active {
+            border-color: var(--cyan);
+            border-left-color: var(--cyan);
+            background-color: #202a40;
+        }
+        .program-tile-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .program-tile-title {
+            font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-bright);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        .program-tile-badges {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .prog-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 5px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .prog-badge-warn {
+            background: rgba(245, 158, 11, 0.16);
+            color: var(--amber-text);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        .prog-badge-dirty {
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--cyan-text);
+        }
+        .prog-badge-saved {
+            background: rgba(16, 185, 129, 0.14);
+            color: #4edea3;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .program-tile-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .program-tile-meta {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .program-tile-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .tile-g55-btn,
+        .tile-view-btn,
+        .tile-close-btn {
+            padding: 2px 6px;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+        .tile-g55-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border-color: var(--border-strong);
+        }
+        .tile-g55-btn.active {
+            background: var(--teal);
+            color: var(--on-emerald);
+            border-color: var(--teal);
+            font-weight: 700;
+        }
+        .tile-view-btn {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--cyan-text);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+        .tile-close-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border-color: transparent;
+        }
+        .tile-close-btn:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-text);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .view-code-btn {
+            padding: 6px 10px;
+            font-size: 12.5px;
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--cyan-text);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+        .save-all-usb-btn {
+            background-color: var(--cyan);
+            color: var(--on-cyan);
+            border-color: var(--cyan);
+            font-weight: 600;
+        }
+        .save-all-usb-btn:hover:not(:disabled) {
+            background-color: var(--cyan-hover);
+            border-color: var(--cyan-hover);
+            color: var(--on-cyan);
+        }
+        .code-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 9, 20, 0.78);
+            z-index: 9000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .code-modal-backdrop.open {
+            display: flex;
+        }
+        .code-modal {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            width: min(920px, 95vw);
+            height: min(82vh, 760px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+        .code-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+        }
+        .code-modal-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+        .code-modal-title {
+            font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-bright);
+        }
+        .code-preview-tabs {
+            display: inline-flex;
+            gap: 4px;
+        }
+        .code-tab-btn {
+            padding: 3px 9px;
+            font-size: 12px;
+            background: transparent;
+            color: var(--text-muted);
+            border-color: var(--border);
+        }
+        .code-tab-btn.active {
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--cyan-text);
+            border-color: var(--cyan);
+        }
+        .code-modal-body {
+            flex: 1;
+            padding: 12px 14px;
+            display: flex;
+            min-height: 0;
+        }
+        .code-modal-footer {
+            padding: 10px 14px;
+            background: var(--bg-header);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
         textarea {
             width: 100%;
             flex: 1;
-            min-height: 340px;
+            min-height: 220px;
             padding: 10px 12px;
             background-color: var(--bg-code);
             color: #cbd5e1;
@@ -150,7 +400,7 @@
             font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
             font-size: 12.5px;
             line-height: 1.5;
-            resize: vertical;
+            resize: none;
             outline: none;
         }
         textarea:focus {
@@ -159,22 +409,6 @@
         }
         textarea::placeholder {
             color: #64748b;
-        }
-        .drop-hint {
-            margin-top: 8px;
-            padding: 6px 10px;
-            border: 1px dashed var(--border-strong);
-            border-radius: 5px;
-            background: rgba(8, 14, 29, 0.55);
-            color: var(--text-muted);
-            font-size: 12px;
-            text-align: center;
-        }
-        .input-buttons {
-            margin-top: 10px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
         }
         button {
             padding: 8px 13px;
@@ -717,7 +951,7 @@
 </head>
 <body>
     <div id="dropOverlay" class="drop-overlay">
-        <div class="drop-overlay-box">Paleiskite .NC failą čia — bus nuskaitytas tik skaitymui</div>
+        <div class="drop-overlay-box">Paleiskite .NC failą (-us) čia — bus nuskaityti tik skaitymui</div>
     </div>
 
     <header class="app-header">
@@ -729,18 +963,22 @@
     </header>
 
     <div class="main-content">
-        <div class="input-section">
+        <div class="input-section programs-section">
             <div class="panel-header">
-                <span>G-kodo redaktorius</span>
-                <span class="panel-badge">FANUC · HAAS</span>
+                <span>Programos</span>
+                <span id="programCountBadge" class="panel-badge">0</span>
             </div>
-            <textarea id="cncProgramInput" placeholder="Įklijuokite CNC programą arba nutempkite .NC failą čia..."></textarea>
-            <div class="drop-hint">Nutempkite .NC failą bet kur ant lango — originalas nebus keičiamas</div>
+            <div class="drop-zone-card" onclick="triggerFileOpen()">
+                Nutempkite 1 arba kelis .NC failus čia (originalai nekeičiami)
+            </div>
             <div class="input-buttons">
-                <input type="file" id="cncFileInput" accept=".nc,.cnc,.tap,.txt,text/plain" style="display: none" onchange="handleFileInputChange(event)">
+                <input type="file" id="cncFileInput" accept=".nc,.cnc,.tap,.txt,text/plain" multiple style="display: none" onchange="handleFileInputChange(event)">
                 <button type="button" class="open-file-btn" onclick="triggerFileOpen()">Atidaryti .NC</button>
-                <button class="analyze-btn" onclick="analyzeCncProgram()">Analizuoti</button>
-                <button class="clear-btn" onclick="clearCncProgramInput()">Išvalyti</button>
+                <button type="button" class="paste-code-btn" onclick="openPasteModal()">Įklijuoti kodą</button>
+                <button type="button" class="clear-btn" onclick="clearAllPrograms()">Išvalyti</button>
+            </div>
+            <div id="programList" class="program-list">
+                <p class="program-empty">Kol kas nėra atidarytų programų.</p>
             </div>
         </div>
 
@@ -754,16 +992,20 @@
                         <option value="inox">Nerūdijantis plienas / INOX (GARANT 114400)</option>
                     </select>
                 </div>
-                <button id="fixAllDrillsBtn" class="fix-all-drills-btn" onclick="applyAllDrillFixes()" style="display: none;">Pataisyti visus grąžtus</button>
+                <div class="toolbar-actions">
+                    <button id="viewActiveCodeBtn" type="button" class="view-code-btn" onclick="openProgramCodeModal(activeProgramId)" style="display: none;">👁 Kodas</button>
+                    <button id="fixAllDrillsBtn" class="fix-all-drills-btn" onclick="applyAllDrillFixes()" style="display: none;">Pataisyti visus grąžtus</button>
+                </div>
             </div>
             <div id="results">
-                <p class="empty-results">Įkelkite arba įklijuokite CNC programą ir spauskite „Analizuoti“.</p>
+                <p class="empty-results">Nutempkite .NC failus arba įklijuokite CNC programą kairėje.</p>
             </div>
             <div class="results-feedback-row">
                 <span id="copyFeedback" class="feedback-message"></span>
             </div>
             <div class="results-buttons">
                 <div class="btn-group-usb">
+                    <button id="saveAllUsbBtn" class="save-all-usb-btn" onclick="saveAllProgramsToUsbFolder()" style="display: none;">Išsaugoti visas į USB</button>
                     <button id="saveUsbBtn" class="save-usb-btn" onclick="saveNewCncProgramToFile()">Išsaugoti failą (į USB)</button>
                     <button id="saveG55UsbBtn" class="save-g55-usb-btn" onclick="saveG55CncProgramToFile()">Išsaugoti su G55 (į USB)</button>
                 </div>
@@ -775,14 +1017,28 @@
         </div>
     </div>
 
-    <section class="history-section">
-        <div class="history-header">
-            <h2>Laikina analizės istorija (iki 6)</h2>
-            <button id="clearHistoryButton" class="history-clear-button" onclick="clearAnalysisHistory()" disabled>Valyti istoriją</button>
+    <div id="codeModalBackdrop" class="code-modal-backdrop" onclick="if (event.target === this) closeCodeModal()">
+        <div class="code-modal" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+            <div class="code-modal-header">
+                <div class="code-modal-title-group">
+                    <span id="codeModalTitle" class="code-modal-title">Programos kodas</span>
+                    <div id="codePreviewTabs" class="code-preview-tabs">
+                        <button id="previewEditedBtn" type="button" class="code-tab-btn active" onclick="setCodePreviewSource('edited')">Redaguotas</button>
+                        <button id="previewOriginalBtn" type="button" class="code-tab-btn" onclick="setCodePreviewSource('original')">Pradinis</button>
+                    </div>
+                </div>
+                <button type="button" class="tile-close-btn" title="Uždaryti" onclick="closeCodeModal()">✕</button>
+            </div>
+            <div class="code-modal-body">
+                <textarea id="cncProgramInput" placeholder="Įklijuokite CNC programą čia..."></textarea>
+            </div>
+            <div class="code-modal-footer">
+                <button id="modalAnalyzeBtn" type="button" class="analyze-btn" onclick="analyzeFromModal()" style="display: none; flex: 0 0 auto;">Analizuoti programą</button>
+                <button id="modalCopyBtn" type="button" onclick="copyModalCode()">Kopijuoti rodomą kodą</button>
+                <button type="button" class="clear-btn" onclick="closeCodeModal()">Uždaryti</button>
+            </div>
         </div>
-        <p id="historyEmptyMessage" class="history-empty-msg">Šioje sesijoje dar neanalizuota nė viena programa.</p>
-        <div id="analysisHistory" class="history-list"></div>
-    </section>
+    </div>
 
     <script>
         let originalCncLines = []; // Globalus kintamasis pradinėms CNC programos eilutėms
@@ -792,6 +1048,11 @@
         let selectedMaterial = 'aluminum';
         const DRILL_TOLERANCE = 0.15;
         let currentFileName = null;
+        let programSessions = [];
+        let activeProgramId = null;
+        let materialManuallySelected = false;
+        let codeModalMode = 'view';
+        let codePreviewSource = 'edited';
 
         const DRILL_MATERIALS = {
             aluminum: {
@@ -968,6 +1229,7 @@
             const historyDiv = document.getElementById('analysisHistory');
             const emptyMessage = document.getElementById('historyEmptyMessage');
             const clearButton = document.getElementById('clearHistoryButton');
+            if (!historyDiv || !emptyMessage || !clearButton) return;
 
             emptyMessage.style.display = analysisHistory.length === 0 ? 'block' : 'none';
             clearButton.disabled = analysisHistory.length === 0;
@@ -997,6 +1259,7 @@
             const historyItem = analysisHistory.find(item => item.id === historyItemId);
             if (!historyItem) return;
 
+            activeProgramId = null;
             currentFileName = null;
             updateLoadedFileBanner();
             document.getElementById('cncProgramInput').value = historyItem.programText;
@@ -1045,30 +1308,23 @@
             return `<span class="h-badge h-warn" title="CAM programoje H nesutampa su T">[H${originalH} ⚠️ → H${toolInfo.currentToolId}]</span>`;
         }
 
-        function analyzeCncProgram(saveToHistory = true) {
-            const programText = document.getElementById('cncProgramInput').value;
-            originalCncLines = programText.split(/\r?\n/); // Išsaugome pradines eilutes
-            const lines = originalCncLines;
-            analyzedToolData = {}; // Atstatome duomenis kiekvienai analizei
+        function parseProgramTextToData(programText) {
+            const lines = String(programText || '').split(/\r?\n/);
+            const parsedToolData = {};
 
-            const materialSelectEl = document.getElementById('materialSelect');
-            if (materialSelectEl && DRILL_MATERIALS[materialSelectEl.value]) {
-                selectedMaterial = materialSelectEl.value;
-            }
-
-            let activeToolInstanceId = null; // Globalus kintamasis dabartinės aktyvios įrankio instancijos ID
+            let activeToolInstanceId = null;
             let potentialToolName = "";
 
-            const toolRegex = /T(\d+)/; // Regex įrankio numeriui (T1, T2, etc.)
-            const g43Regex = /\bG4[34](?=[A-Za-z]|\b)/i; // Regex G43 arba G44 ilgio korekcijos komandai
-            const hValueRegex = /(?:^|[^A-Za-z])H\s*(\d+)(?=[A-Za-z]|\b)/i; // Regex H reikšmei
-            const dValueRegex = /D(\d+)\b/g; // Regex D reikšmei, su žodžio riba, globaliai
-            const zDepthRegex = /Z(-?\d*\.?\d+)/; // Regex Z gylio reikšmei (pvz., Z-10.0, Z.5, Z-.9)
+            const toolRegex = /T(\d+)/;
+            const g43Regex = /\bG4[34](?=[A-Za-z]|\b)/i;
+            const hValueRegex = /(?:^|[^A-Za-z])H\s*(\d+)(?=[A-Za-z]|\b)/i;
+            const dValueRegex = /D(\d+)\b/g;
+            const zDepthRegex = /Z(-?\d*\.?\d+)/;
             const sValueRegex = /(?:^|[^A-Za-z])S\s*(\d+(?:\.\d+)?)/i;
             const drillCycleRegex = /\bG0*(73|83)(?=[A-Za-z]|\b)/i;
             const fValueRegex = /(?:^|[^A-Za-z])F\s*(\d+(?:\.\d*)?|\.\d+)/i;
             const qValueRegex = /(?:^|[^A-Za-z])Q\s*(\d+(?:\.\d*)?|\.\d+)/i;
-            const commentRegex = /\((.*?)\)/; // Regex komentarui
+            const commentRegex = /\((.*?)\)/;
 
             let startIndex = 0;
             for (let i = 0; i < lines.length; i++) {
@@ -1079,12 +1335,6 @@
             }
 
             const detectedMaterial = detectMaterialFromLines(lines, startIndex || 20);
-            if (detectedMaterial) {
-                selectedMaterial = detectedMaterial;
-                if (materialSelectEl) {
-                    materialSelectEl.value = detectedMaterial;
-                }
-            }
             const headerToolDiameters = parseHeaderToolDiameters(lines, startIndex);
 
             for (let i = startIndex; i < lines.length; i++) {
@@ -1095,22 +1345,22 @@
                     potentialToolName = commentMatch[1].trim();
                 }
 
-                const strippedLine = stripComments(line); // Naudojame išvalytą eilutę
+                const strippedLine = stripComments(line);
 
                 const toolMatch = strippedLine.match(toolRegex);
                 if (toolMatch) {
                     const toolNumber = parseInt(toolMatch[1]);
                     let baseToolId = `T${toolNumber}`;
-                    
-                    let toolInstanceId = baseToolId; // Unikalus ID kiekvienam įrankiui
+
+                    let toolInstanceId = baseToolId;
                     let toolCount = 1;
-                    while (analyzedToolData[toolInstanceId]) {
+                    while (parsedToolData[toolInstanceId]) {
                         toolCount++;
                         toolInstanceId = `${baseToolId}_${toolCount}`;
                     }
-                    activeToolInstanceId = toolInstanceId; // Nustatome dabartinį aktyvų įrankį
+                    activeToolInstanceId = toolInstanceId;
 
-                    analyzedToolData[activeToolInstanceId] = {
+                    parsedToolData[activeToolInstanceId] = {
                         originalToolId: toolNumber,
                         currentToolId: toolNumber,
                         name: potentialToolName,
@@ -1125,11 +1375,11 @@
                         drillDiameter: null,
                         targetDrillParams: null
                     };
-                    potentialToolName = ""; // Išvalome potencialų pavadinimą po panaudojimo
+                    potentialToolName = "";
                 }
 
                 if (activeToolInstanceId) {
-                    const toolInfoForActiveInstance = analyzedToolData[activeToolInstanceId];
+                    const toolInfoForActiveInstance = parsedToolData[activeToolInstanceId];
 
                     if (g43Regex.test(strippedLine)) {
                         const hMatch = strippedLine.match(hValueRegex);
@@ -1141,11 +1391,10 @@
                         }
                     }
 
-                    // D reikšmė gali būti skirtinga nuo įrankio numerio, todėl išsaugome jos tikrąją reikšmę
                     let dMatch;
-                    dValueRegex.lastIndex = 0; // Atstatome regex indeksą prieš kiekvieną eilutę
+                    dValueRegex.lastIndex = 0;
                     while ((dMatch = dValueRegex.exec(strippedLine)) !== null) {
-                        analyzedToolData[activeToolInstanceId].dLineIndexes.push({ value: parseInt(dMatch[1]), index: i });
+                        parsedToolData[activeToolInstanceId].dLineIndexes.push({ value: parseInt(dMatch[1]), index: i });
                     }
 
                     const sMatch = strippedLine.match(sValueRegex);
@@ -1169,26 +1418,129 @@
                         });
                     }
 
-                    const zMatch = strippedLine.match(zDepthRegex); // Ieškome Z išvalytoje eilutėje
+                    const zMatch = strippedLine.match(zDepthRegex);
                     if (zMatch) {
                         const zValue = parseFloat(zMatch[1]);
                         if (zValue <= 0) {
-                            if (zValue < analyzedToolData[activeToolInstanceId].maxDepth) {
-                                analyzedToolData[activeToolInstanceId].maxDepth = zValue;
+                            if (zValue < parsedToolData[activeToolInstanceId].maxDepth) {
+                                parsedToolData[activeToolInstanceId].maxDepth = zValue;
                             }
                         }
                     }
                 }
             }
 
-            for (const toolInstanceId in analyzedToolData) {
-                const toolInfo = analyzedToolData[toolInstanceId];
+            for (const toolInstanceId in parsedToolData) {
+                const toolInfo = parsedToolData[toolInstanceId];
                 if (toolInfo.isDrillCycle) {
                     toolInfo.drillDiameter = extractDrillDiameter(toolInfo, headerToolDiameters);
                 }
             }
 
+            return {
+                originalCncLines: lines,
+                analyzedToolData: parsedToolData,
+                detectedMaterial
+            };
+        }
+
+        function getActiveSession() {
+            if (!activeProgramId) return null;
+            return programSessions.find(s => s.id === activeProgramId) || null;
+        }
+
+        function loadSessionIntoGlobals(session) {
+            if (!session) {
+                activeProgramId = null;
+                currentFileName = null;
+                originalCncLines = [];
+                analyzedToolData = {};
+                const inputEl = document.getElementById('cncProgramInput');
+                if (inputEl) inputEl.value = '';
+                updateLoadedFileBanner();
+                return;
+            }
+            activeProgramId = session.id;
+            currentFileName = session.fileName || null;
+            originalCncLines = session.originalCncLines;
+            analyzedToolData = session.analyzedToolData;
+            const inputEl = document.getElementById('cncProgramInput');
+            const backdrop = document.getElementById('codeModalBackdrop');
+            const isModalOpen = !!(backdrop && backdrop.classList && backdrop.classList.contains('open'));
+            if (inputEl && !(isModalOpen && codeModalMode === 'view')) {
+                inputEl.value = session.originalText;
+            }
+            updateLoadedFileBanner();
+        }
+
+        function markActiveSessionDirty() {
+            const session = getActiveSession();
+            if (session) {
+                session.dirty = true;
+                session.savedToUsb = false;
+            }
+            renderProgramList();
+        }
+
+        function createOrUpdateSession(fileName, programText, parsed) {
+            const title = fileName || getHistoryTitle(programText);
+            let existing = null;
+            if (fileName) {
+                existing = programSessions.find(s => s.fileName === fileName);
+            } else if (activeProgramId) {
+                existing = programSessions.find(s => s.id === activeProgramId && !s.fileName);
+            }
+
+            if (existing) {
+                existing.title = title;
+                existing.originalText = programText;
+                existing.originalCncLines = parsed.originalCncLines;
+                existing.analyzedToolData = parsed.analyzedToolData;
+                existing.dirty = false;
+                existing.savedToUsb = false;
+                return existing;
+            }
+
+            const newSession = {
+                id: `prog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                fileName: fileName || null,
+                title,
+                originalText: programText,
+                originalCncLines: parsed.originalCncLines,
+                analyzedToolData: parsed.analyzedToolData,
+                dirty: false,
+                savedToUsb: false,
+                useG55: false
+            };
+            programSessions.push(newSession);
+            return newSession;
+        }
+
+        function analyzeCncProgram(saveToHistory = true) {
+            const programText = document.getElementById('cncProgramInput').value;
+            const materialSelectEl = document.getElementById('materialSelect');
+            if (materialSelectEl && DRILL_MATERIALS[materialSelectEl.value]) {
+                selectedMaterial = materialSelectEl.value;
+            }
+
+            const parsed = parseProgramTextToData(programText);
+            if (parsed.detectedMaterial && !materialManuallySelected) {
+                selectedMaterial = parsed.detectedMaterial;
+                if (materialSelectEl) {
+                    materialSelectEl.value = parsed.detectedMaterial;
+                }
+            }
+
+            if (programText.trim()) {
+                const session = createOrUpdateSession(currentFileName, programText, parsed);
+                loadSessionIntoGlobals(session);
+            } else {
+                originalCncLines = parsed.originalCncLines;
+                analyzedToolData = parsed.analyzedToolData;
+            }
+
             renderResults();
+            renderProgramList();
 
             if (saveToHistory && programText.trim()) {
                 addToAnalysisHistory(programText);
@@ -1328,13 +1680,133 @@
             }
         }
 
+        function renderProgramList() {
+            const listEl = document.getElementById('programList');
+            const countBadge = document.getElementById('programCountBadge');
+            const saveAllBtn = document.getElementById('saveAllUsbBtn');
+            const viewActiveBtn = document.getElementById('viewActiveCodeBtn');
+
+            if (countBadge) {
+                countBadge.textContent = String(programSessions.length);
+            }
+            if (saveAllBtn) {
+                if (programSessions.length >= 2) {
+                    saveAllBtn.textContent = `Išsaugoti visas į USB (${programSessions.length})`;
+                    saveAllBtn.style.display = 'inline-block';
+                } else {
+                    saveAllBtn.style.display = 'none';
+                }
+            }
+            if (viewActiveBtn) {
+                viewActiveBtn.style.display = getActiveSession() ? 'inline-block' : 'none';
+            }
+
+            if (!listEl) return;
+
+            if (programSessions.length === 0) {
+                listEl.innerHTML = '<p class="program-empty">Kol kas nėra atidarytų programų.</p>';
+                return;
+            }
+
+            listEl.innerHTML = programSessions.map(session => {
+                const isActive = session.id === activeProgramId;
+                const tools = Object.values(session.analyzedToolData || {});
+                const activeToolsCount = tools.filter(t => !t.deleted).length;
+                let mismatchCount = 0;
+                for (const t of tools) {
+                    if (!t.deleted && t.isDrillCycle && !t.targetDrillParams) {
+                        const ev = evaluateDrillTool(t, selectedMaterial);
+                        if (ev && ev.status === 'mismatch') mismatchCount++;
+                    }
+                }
+
+                const badges = [];
+                if (mismatchCount > 0) {
+                    badges.push(`<span class="prog-badge prog-badge-warn" title="Neatitikimų grąžtuose: ${mismatchCount}">⚠️ ${mismatchCount}</span>`);
+                }
+                if (session.savedToUsb) {
+                    badges.push('<span class="prog-badge prog-badge-saved" title="Išsaugota į USB">✓ USB</span>');
+                } else if (session.dirty) {
+                    badges.push('<span class="prog-badge prog-badge-dirty" title="Yra neišsaugotų pakeitimų">●</span>');
+                }
+
+                return `
+                    <div class="program-tile${isActive ? ' active' : ''}" data-session-id="${session.id}" onclick="selectProgram('${session.id}')">
+                        <div class="program-tile-top">
+                            <span class="program-tile-title" title="${escapeHtml(session.title)}">${escapeHtml(session.title)}</span>
+                            <span class="program-tile-badges">${badges.join('')}</span>
+                        </div>
+                        <div class="program-tile-bottom">
+                            <span class="program-tile-meta">${activeToolsCount} įr.</span>
+                            <span class="program-tile-actions">
+                                <button type="button" class="tile-g55-btn${session.useG55 ? ' active' : ''}" title="Įtraukti su G55 saugant visas į USB" onclick="toggleProgramG55('${session.id}', event)">G55</button>
+                                <button type="button" class="tile-view-btn" title="Peržiūrėti programos kodą" onclick="openProgramCodeModal('${session.id}', event)">👁</button>
+                                <button type="button" class="tile-close-btn" title="Uždaryti programą" onclick="removeProgram('${session.id}', event)">✕</button>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectProgram(sessionId) {
+            const session = programSessions.find(s => s.id === sessionId);
+            if (!session) return;
+            loadSessionIntoGlobals(session);
+            renderResults();
+            renderProgramList();
+        }
+
+        function removeProgram(sessionId, event) {
+            if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+            const idx = programSessions.findIndex(s => s.id === sessionId);
+            if (idx === -1) return;
+            const wasActive = programSessions[idx].id === activeProgramId;
+            programSessions.splice(idx, 1);
+
+            if (programSessions.length === 0) {
+                clearCncProgramInput();
+                return;
+            }
+
+            if (wasActive) {
+                const nextSession = programSessions[Math.min(idx, programSessions.length - 1)];
+                loadSessionIntoGlobals(nextSession);
+                renderResults();
+            }
+            renderProgramList();
+        }
+
+        function clearAllPrograms() {
+            programSessions = [];
+            activeProgramId = null;
+            materialManuallySelected = false;
+            clearCncProgramInput();
+        }
+
+        function toggleProgramG55(sessionId, event) {
+            if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+            const session = programSessions.find(s => s.id === sessionId);
+            if (!session) return;
+            session.useG55 = !session.useG55;
+            session.savedToUsb = false;
+            renderProgramList();
+        }
+
         function onMaterialChange(material) {
             if (!DRILL_MATERIALS[material]) return;
             selectedMaterial = material;
+            materialManuallySelected = true;
+            for (const session of programSessions) {
+                for (const id in session.analyzedToolData) {
+                    session.analyzedToolData[id].targetDrillParams = null;
+                }
+            }
             for (const id in analyzedToolData) {
                 analyzedToolData[id].targetDrillParams = null;
             }
             renderResults();
+            renderProgramList();
         }
 
         function updateDrillDiameter(toolInstanceId, newVal) {
@@ -1344,6 +1816,7 @@
             toolInfo.drillDiameter = (Number.isFinite(parsed) && parsed > 0) ? parsed : null;
             toolInfo.targetDrillParams = null;
             renderResults();
+            markActiveSessionDirty();
         }
 
         function applyDrillFix(toolInstanceId) {
@@ -1353,6 +1826,7 @@
             if (!ev || !ev.rec || ev.rec.outOfRange) return;
             toolInfo.targetDrillParams = { s: ev.rec.s, f: ev.rec.f, q: ev.rec.q };
             renderResults();
+            markActiveSessionDirty();
         }
 
         function clearDrillFix(toolInstanceId) {
@@ -1360,6 +1834,7 @@
             if (!toolInfo) return;
             toolInfo.targetDrillParams = null;
             renderResults();
+            markActiveSessionDirty();
         }
 
         function applyAllDrillFixes() {
@@ -1372,6 +1847,7 @@
                 }
             }
             renderResults();
+            markActiveSessionDirty();
         }
 
         function toggleDeleteTool(toolInstanceId) {
@@ -1379,6 +1855,7 @@
             if (!toolInfo) return;
             toolInfo.deleted = !toolInfo.deleted;
             renderResults();
+            markActiveSessionDirty();
         }
 
         function updateToolInfo(toolInstanceId, newToolNumber) {
@@ -1393,6 +1870,7 @@
             if (badge) {
                 badge.outerHTML = renderHBadge(toolInfo);
             }
+            markActiveSessionDirty();
         }
 
         function removeLeadingComments(lines) {
@@ -1836,14 +2314,50 @@
             }
         }
 
+        async function loadMultipleCncFiles(fileList) {
+            const files = Array.from(fileList || []).filter(Boolean);
+            if (files.length === 0) return;
+
+            files.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' }));
+
+            const materialSelectEl = document.getElementById('materialSelect');
+            let firstLoadedSession = null;
+
+            for (const file of files) {
+                const text = await file.text();
+                const parsed = parseProgramTextToData(text);
+
+                if (parsed.detectedMaterial && !materialManuallySelected && !firstLoadedSession) {
+                    selectedMaterial = parsed.detectedMaterial;
+                    if (materialSelectEl) {
+                        materialSelectEl.value = parsed.detectedMaterial;
+                    }
+                }
+
+                const session = createOrUpdateSession(file.name || null, text, parsed);
+                if (!firstLoadedSession) firstLoadedSession = session;
+
+                if (text.trim()) {
+                    addToAnalysisHistory(text);
+                }
+            }
+
+            if (firstLoadedSession) {
+                loadSessionIntoGlobals(firstLoadedSession);
+                renderResults();
+                renderProgramList();
+            }
+
+            if (files.length === 1) {
+                showCopyFeedback(`Įkelta: ${files[0].name || 'failas'}`, false);
+            } else {
+                showCopyFeedback(`Įkelta programų: ${files.length}`, false);
+            }
+        }
+
         async function loadCncFileObject(file) {
             if (!file) return;
-            const text = await file.text();
-            currentFileName = file.name || null;
-            document.getElementById('cncProgramInput').value = text;
-            updateLoadedFileBanner();
-            analyzeCncProgram(true);
-            showCopyFeedback(`Įkelta: ${file.name || 'failas'}`, false);
+            await loadMultipleCncFiles([file]);
         }
 
         function triggerFileOpen() {
@@ -1853,10 +2367,10 @@
 
         async function handleFileInputChange(event) {
             const input = event && event.target;
-            const file = input && input.files && input.files[0];
-            if (file) {
+            const files = input && input.files;
+            if (files && files.length > 0) {
                 try {
-                    await loadCncFileObject(file);
+                    await loadMultipleCncFiles(files);
                 } catch (err) {
                     console.error('Klaida nuskaitant failą:', err);
                     showCopyFeedback('Nepavyko nuskaityti failo!', true);
@@ -1865,12 +2379,12 @@
             if (input) input.value = '';
         }
 
-        function getSuggestedSaveFileName(isG55 = false) {
+        function getSuggestedFileNameFor(fileName, programText, isG55 = false) {
             let stem = '';
             let ext = '.NC';
 
-            if (currentFileName && currentFileName.trim()) {
-                const rawName = currentFileName.trim();
+            if (fileName && fileName.trim()) {
+                const rawName = fileName.trim();
                 const dotIdx = rawName.lastIndexOf('.');
                 if (dotIdx > 0) {
                     stem = rawName.slice(0, dotIdx);
@@ -1879,7 +2393,7 @@
                     stem = rawName;
                 }
             } else {
-                const rawTitle = getHistoryTitle(document.getElementById('cncProgramInput').value || '');
+                const rawTitle = getHistoryTitle(programText || '');
                 const sanitized = rawTitle.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim();
                 stem = (!sanitized || sanitized === 'Programa be pavadinimo') ? 'programa' : sanitized;
             }
@@ -1889,6 +2403,29 @@
             }
 
             return `${stem}${ext}`;
+        }
+
+        function getSuggestedSaveFileName(isG55 = false) {
+            const inputEl = document.getElementById('cncProgramInput');
+            const active = getActiveSession();
+            const text = active ? active.originalText : (inputEl ? inputEl.value : '');
+            return getSuggestedFileNameFor(currentFileName, text, isG55);
+        }
+
+        function triggerBlobDownload(content, fileName) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            if (document.body && typeof document.body.appendChild === 'function') {
+                document.body.appendChild(link);
+            }
+            link.click();
+            if (document.body && typeof document.body.removeChild === 'function') {
+                document.body.removeChild(link);
+            }
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         async function saveTextToFile(content, suggestedName, formatSuccessMessage) {
@@ -1912,35 +2449,26 @@
                         ? formatSuccessMessage(savedName, false)
                         : `Išsaugota: ${savedName}`;
                     showCopyFeedback(msg, false);
+                    return true;
                 } catch (err) {
-                    if (err && err.name === 'AbortError') return;
+                    if (err && err.name === 'AbortError') return false;
                     console.error('Klaida išsaugant failą:', err);
                     showCopyFeedback('Klaida išsaugant failą!', true);
+                    return false;
                 }
-                return;
             }
 
             try {
-                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = suggestedName;
-                if (document.body && typeof document.body.appendChild === 'function') {
-                    document.body.appendChild(link);
-                }
-                link.click();
-                if (document.body && typeof document.body.removeChild === 'function') {
-                    document.body.removeChild(link);
-                }
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                triggerBlobDownload(content, suggestedName);
                 const msg = formatSuccessMessage
                     ? formatSuccessMessage(suggestedName, true)
                     : `Atsisiųsta: ${suggestedName}`;
                 showCopyFeedback(msg, false);
+                return true;
             } catch (err) {
                 console.error('Klaida atsisiunčiant failą:', err);
                 showCopyFeedback('Klaida išsaugant failą!', true);
+                return false;
             }
         }
 
@@ -1959,11 +2487,19 @@
             }
 
             const suggestedName = getSuggestedSaveFileName(false);
-            await saveTextToFile(
+            const saved = await saveTextToFile(
                 newProgram,
                 suggestedName,
                 (name, isFallback) => (isFallback ? `Atsisiųsta: ${name}` : `Išsaugota: ${name}`)
             );
+            if (saved) {
+                const active = getActiveSession();
+                if (active) {
+                    active.savedToUsb = true;
+                    active.dirty = false;
+                    renderProgramList();
+                }
+            }
         }
 
         async function saveG55CncProgramToFile() {
@@ -1982,24 +2518,214 @@
 
             const toolCount = Object.values(analyzedToolData).filter(t => !t.deleted).length;
             const suggestedName = getSuggestedSaveFileName(true);
-            await saveTextToFile(
+            const saved = await saveTextToFile(
                 newProgramText,
                 suggestedName,
                 (name, isFallback) => (isFallback
                     ? `Atsisiųsta su G55: ${name} (Dubliuota įrankių: ${toolCount})`
                     : `Išsaugota su G55: ${name} (Dubliuota įrankių: ${toolCount})`)
             );
+            if (saved) {
+                const active = getActiveSession();
+                if (active) {
+                    active.savedToUsb = true;
+                    active.dirty = false;
+                    renderProgramList();
+                }
+            }
+        }
+
+        async function saveAllProgramsToUsbFolder() {
+            if (programSessions.length === 0) {
+                showCopyFeedback('Nėra atidarytų programų!', true);
+                return;
+            }
+
+            const previousSession = getActiveSession();
+            const prepared = [];
+
+            try {
+                for (const session of programSessions) {
+                    originalCncLines = session.originalCncLines;
+                    analyzedToolData = session.analyzedToolData;
+                    currentFileName = session.fileName;
+
+                    let content;
+                    try {
+                        content = session.useG55 ? generateG55CncProgram() : generateNewCncProgram();
+                    } catch (err) {
+                        showCopyFeedback(`Klaida (${session.title}): ${err.message}`, true);
+                        return;
+                    }
+                    const fileName = getSuggestedFileNameFor(session.fileName, session.originalText, session.useG55);
+                    prepared.push({ session, fileName, content });
+                }
+            } finally {
+                loadSessionIntoGlobals(previousSession);
+            }
+
+            if (typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function') {
+                try {
+                    const dirHandle = await window.showDirectoryPicker({
+                        id: 'cnc-usb-dir',
+                        mode: 'readwrite'
+                    });
+                    for (const item of prepared) {
+                        const fileHandle = await dirHandle.getFileHandle(item.fileName, { create: true });
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(item.content);
+                        await writable.close();
+                        item.session.savedToUsb = true;
+                        item.session.dirty = false;
+                    }
+                    renderProgramList();
+                    showCopyFeedback(`Išsaugota į USB aplanką: ${prepared.length} failai!`, false);
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                    console.error('Klaida saugant į USB aplanką:', err);
+                    showCopyFeedback('Klaida išsaugant į USB aplanką!', true);
+                }
+                return;
+            }
+
+            try {
+                for (const item of prepared) {
+                    triggerBlobDownload(item.content, item.fileName);
+                    item.session.savedToUsb = true;
+                    item.session.dirty = false;
+                }
+                renderProgramList();
+                showCopyFeedback(`Atsisiųsta failų: ${prepared.length}`, false);
+            } catch (err) {
+                console.error('Klaida atsisiunčiant failus:', err);
+                showCopyFeedback('Klaida išsaugant failus!', true);
+            }
+        }
+
+        function refreshModalCodeView() {
+            const backdrop = document.getElementById('codeModalBackdrop');
+            const titleEl = document.getElementById('codeModalTitle');
+            const tabsEl = document.getElementById('codePreviewTabs');
+            const editedBtn = document.getElementById('previewEditedBtn');
+            const originalBtn = document.getElementById('previewOriginalBtn');
+            const analyzeBtn = document.getElementById('modalAnalyzeBtn');
+            const copyBtn = document.getElementById('modalCopyBtn');
+            const textarea = document.getElementById('cncProgramInput');
+            if (!textarea) return;
+
+            if (codeModalMode === 'paste') {
+                if (titleEl) titleEl.textContent = 'Įklijuoti CNC programą';
+                if (tabsEl) tabsEl.style.display = 'none';
+                if (analyzeBtn) analyzeBtn.style.display = 'inline-block';
+                if (copyBtn) copyBtn.style.display = 'none';
+                textarea.readOnly = false;
+            } else {
+                const active = getActiveSession();
+                if (titleEl) titleEl.textContent = active ? `${active.title} — kodo peržiūra` : 'Programos kodo peržiūra';
+                if (tabsEl) tabsEl.style.display = 'inline-flex';
+                if (analyzeBtn) analyzeBtn.style.display = 'none';
+                if (copyBtn) copyBtn.style.display = 'inline-block';
+                if (editedBtn && editedBtn.classList) editedBtn.classList.toggle('active', codePreviewSource === 'edited');
+                if (originalBtn && originalBtn.classList) originalBtn.classList.toggle('active', codePreviewSource === 'original');
+                textarea.readOnly = true;
+
+                if (codePreviewSource === 'original') {
+                    textarea.value = active ? active.originalText : originalCncLines.join('\n');
+                } else {
+                    try {
+                        textarea.value = generateNewCncProgram();
+                    } catch (err) {
+                        textarea.value = active ? active.originalText : originalCncLines.join('\n');
+                    }
+                }
+            }
+
+            if (backdrop && backdrop.classList) {
+                backdrop.classList.add('open');
+            }
+        }
+
+        function openProgramCodeModal(sessionId, event) {
+            if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+            if (sessionId && sessionId !== activeProgramId) {
+                selectProgram(sessionId);
+            }
+            if (!getActiveSession()) return;
+            codeModalMode = 'view';
+            codePreviewSource = 'edited';
+            refreshModalCodeView();
+        }
+
+        function openPasteModal() {
+            codeModalMode = 'paste';
+            const textarea = document.getElementById('cncProgramInput');
+            if (textarea) {
+                textarea.value = '';
+                textarea.readOnly = false;
+            }
+            refreshModalCodeView();
+            if (textarea && typeof textarea.focus === 'function') {
+                textarea.focus();
+            }
+        }
+
+        function setCodePreviewSource(source) {
+            codePreviewSource = source === 'original' ? 'original' : 'edited';
+            if (codeModalMode === 'view') {
+                refreshModalCodeView();
+            }
+        }
+
+        function analyzeFromModal() {
+            const textarea = document.getElementById('cncProgramInput');
+            if (!textarea || !textarea.value.trim()) {
+                showCopyFeedback('Įklijuokite CNC programą!', true);
+                return;
+            }
+            activeProgramId = null;
+            currentFileName = null;
+            analyzeCncProgram(true);
+            closeCodeModal();
+        }
+
+        function copyModalCode() {
+            const textarea = document.getElementById('cncProgramInput');
+            if (!textarea) return;
+            navigator.clipboard.writeText(textarea.value)
+                .then(() => showCopyFeedback('Kodas nukopijuotas!', false))
+                .catch(() => showCopyFeedback('Klaida kopijuojant!', true));
+        }
+
+        function closeCodeModal() {
+            const backdrop = document.getElementById('codeModalBackdrop');
+            if (backdrop && backdrop.classList) {
+                backdrop.classList.remove('open');
+            }
+            const textarea = document.getElementById('cncProgramInput');
+            if (textarea) {
+                textarea.readOnly = false;
+                const active = getActiveSession();
+                textarea.value = active ? active.originalText : originalCncLines.join('\n');
+            }
+            codeModalMode = 'view';
         }
 
         function clearCncProgramInput() {
+            const active = getActiveSession();
+            if (active) {
+                const idx = programSessions.findIndex(s => s.id === active.id);
+                if (idx !== -1) programSessions.splice(idx, 1);
+            }
             document.getElementById('cncProgramInput').value = '';
-            document.getElementById('results').innerHTML = '<p class="empty-results">Įkelkite arba įklijuokite CNC programą ir spauskite „Analizuoti“.</p>';
+            document.getElementById('results').innerHTML = '<p class="empty-results">Nutempkite .NC failus arba įklijuokite CNC programą kairėje.</p>';
             const fixAllBtn = document.getElementById('fixAllDrillsBtn');
             if (fixAllBtn) fixAllBtn.style.display = 'none';
+            activeProgramId = null;
             currentFileName = null;
             updateLoadedFileBanner();
             originalCncLines = [];
             analyzedToolData = {};
+            renderProgramList();
         }
 
         if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
@@ -2010,6 +2736,12 @@
                     document.body.classList.toggle('drop-zone-active', active);
                 }
             };
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeCodeModal();
+                }
+            });
 
             window.addEventListener('dragenter', (e) => {
                 if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
@@ -2035,10 +2767,10 @@
                 e.preventDefault();
                 dragDepth = 0;
                 setDropActive(false);
-                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-                if (file) {
+                const files = e.dataTransfer && e.dataTransfer.files;
+                if (files && files.length > 0) {
                     try {
-                        await loadCncFileObject(file);
+                        await loadMultipleCncFiles(files);
                     } catch (err) {
                         console.error('Klaida nuskaitant nutemptą failą:', err);
                         showCopyFeedback('Nepavyko nuskaityti failo!', true);
@@ -2050,9 +2782,8 @@
                 window.launchQueue.setConsumer(async (launchParams) => {
                     if (!launchParams || !launchParams.files || launchParams.files.length === 0) return;
                     try {
-                        const fileHandle = launchParams.files[0];
-                        const file = await fileHandle.getFile();
-                        await loadCncFileObject(file);
+                        const files = await Promise.all(launchParams.files.map(handle => handle.getFile()));
+                        await loadMultipleCncFiles(files);
                     } catch (err) {
                         console.error('Klaida atidarant failą per PWA:', err);
                         showCopyFeedback('Nepavyko atidaryti failo!', true);

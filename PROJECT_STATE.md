@@ -1,7 +1,7 @@
 # CNC Programos Analizatoriaus Projekto Būsena (PROJECT_STATE)
 
 * **Atnaujinimo data:** 2026-12-02
-* **Būsena:** Visos suplanuotos funkcijos (įskaitant ID-009, ID-010, failų įkėlimą ir saugų išsaugojimą į USB) įdiegtos ir patikrintos (12/12 + 8/8 + 8/8 testų praėjo); projektas veikia GitHub ir Vercel.
+* **Būsena:** Visos suplanuotos funkcijos (įskaitant ID-009, ID-010, failų įkėlimą, saugų išsaugojimą į USB, Dark Slate dizainą ir kelių programų darbo stalą) įdiegtos ir patikrintos (12/12 + 8/8 + 8/8 + 6/6 testų praėjo); projektas veikia GitHub ir Vercel.
 
 ---
 
@@ -65,6 +65,12 @@
    - Asimetrinis darbalaukio išdėstymas: kairysis G-kodo redaktorius susiaurintas iki ~32 %, dešinysis įrankių analizės langas išplėstas iki ~68 %, veiksmo mygtukai išrikiuoti horizontaliai (kairėje USB, dešinėje kopijavimas).
    - `MAX_HISTORY_ITEMS` sumažintas iki `6`, o `.history-list` sukonfigūruotas kaip 6 kortelių vienos eilės tinklelis.
    - Suderintos PWA temos spalvos [`public/manifest.webmanifest`](file:///d:/_app/ai/cnc/public/manifest.webmanifest) (`#0b1120`) ir atnaujintas kešas [`public/sw.js`](file:///d:/_app/ai/cnc/public/sw.js) (`cnc-analyzer-v2`).
+9. **Kelių programų darbo stalas, vienos eilutės įrankiai ir masinis išsaugojimas į USB:**
+   - Įrankio informacija ir grąžto kontrolė sutalpinti į vieną horizontalią eilutę.
+   - Pašalinta apatinė istorijos sekcija iš UI; kairiajame skydelyje (~26 %) vietoj G-kodo lango rodomos atidarytų programų plytelės (`programSessions`) su būsenos ženkliukais (`⚠️ N`, `●`, `✓ USB`), `G55` jungikliu, `👁` kodo peržiūros modalu (Redaguotas / Pradinis) ir `✕` uždarymu.
+   - Palaikomas kelių `.NC` failų įkėlimas vienu kartu (Drag & Drop, `<input multiple>`, `launchQueue`) su natūraliu rikiavimu ir bendra medžiaga visoms programoms.
+   - Pridėtas masinis išsaugojimas į USB aplanką (`saveAllProgramsToUsbFolder` per `window.showDirectoryPicker({ id: 'cnc-usb-dir' })` su atsarginiu `Blob` atsisiuntimu) bei atnaujintas kešas [`public/sw.js`](file:///d:/_app/ai/cnc/public/sw.js) (`cnc-analyzer-v3`).
+   - Sukurtas ir patikrintas testų rinkinys [`scratch/test_multi_programs.js`](file:///d:/_app/ai/cnc/scratch/test_multi_programs.js) (6/6 testų praėjo).
 
 ---
 
