@@ -1,0 +1,59 @@
+# CNC Programos Analizatoriaus Projekto Būsena (PROJECT_STATE)
+
+* **Atnaujinimo data:** 2026-12-02
+* **Būsena:** Visos suplanuotos funkcijos įdiegtos ir patikrintos (12/12 testų praėjo); projektas paruoštas GitHub ir Vercel diegimui.
+
+---
+
+## 1. Dabartinė Architektūra ir Įdiegtos Funkcijos
+
+* **Pagrindinis failas:** [`public/index.html`](file:///d:/_app/ai/cnc/public/index.html) – kliento pusės (HTML / Vanilla JS / CSS) vieno puslapio aplikacija Fanuc ir Haas CNC programų analizei bei redagavimui.
+* **G-kodo analizė:**
+  - Atpažįsta įrankių numerius (`T`), komentarus, Z gylius, `G43 H...` ilgio kompensacijas ir `G41/G42 D...` spindulio kompensacijas.
+  - Saugus komentarų filtravimas per `replaceOutsideComments` ir `stripComments`.
+  - Laikina seanso istorija (iki 10 programų).
+* **Įrankių parametrų sinchronizavimas:**
+  - Vartotojui pakeitus `T`, automatiškai sinchronizuojami `H` ir `D` registrai (su kompaktiško formato palaikymu, pvz., `G43H1Z3.`).
+  - Dinaminis DOM indikatorius `renderHBadge`.
+* **G55 Įrankių Operacijų Dubliavimas (Dviejų Plokštumų CNC Apdirbimas):**
+  - Mygtukas **„Pridėti G55 ir kopijuoti“** patalpintas po „Kopijuoti redaguotą kodą“.
+  - Nuoseklus įrankių dubliavimas poromis: `Tool 1 (G54) ➔ Tool 1 (G55) ➔ Tool 2 (G54) ➔ Tool 2 (G55)...`.
+  - Tikslus `G54` ir `G054` pakeitimas į `G55` (su griežta `G54.1` apsauga).
+  - Paskutiniame G54 bloke pašalinamas stalo judesys (`G28 Y0.` / `G28 X0. Y0. A0.`), išsaugomas `G91 G28 Z0. M09` ir pakeičiama `M30` į `M01`.
+  - G55 bloke pridedama `(G55)` žyma atskiruose skliaustuose, išlaikomas `T... M6` saugiam restartui, o paskutinio įrankio gale išlaikomas `G28  Y0. `, `M30` ir `%`.
+  - Tiesioginis nukopijavimas į iškarpinę su informatyvia žinute `Nukopijuota su G55! (Dubliuota įrankių: X)`.
+
+---
+
+## 2. Paskutiniai Pakeitimai Šioje Sesijoje
+
+1. **Dizainas ir RFC:**
+   - Parengtas ir patvirtintas [`docs/designs/cnc_g55_duplication.md`](file:///d:/_app/ai/cnc/docs/designs/cnc_g55_duplication.md) (`Status: Approved`).
+   - Atnaujintas [`docs/designs/SITEMAP.md`](file:///d:/_app/ai/cnc/docs/designs/SITEMAP.md).
+   - Užbaigtas pilnas EGM peržiūros ciklas: [`zoom_out_report.md`](file:///d:/_app/ai/cnc/zoom_out_report.md), [`comprehension_report.md`](file:///d:/_app/ai/cnc/comprehension_report.md), [`critic_report.md`](file:///d:/_app/ai/cnc/critic_report.md), [`intermediate_zoom_out_report.md`](file:///d:/_app/ai/cnc/intermediate_zoom_out_report.md), [`implementation_readiness_report.md`](file:///d:/_app/ai/cnc/implementation_readiness_report.md) ir [`consolidated_review_report.md`](file:///d:/_app/ai/cnc/consolidated_review_report.md).
+2. **Kodo modifikacijos [`cnc_analize.html`](file:///d:/_app/ai/cnc/cnc_analize.html):**
+   - CSS: `.results-buttons` pakeistas į vertikalų stulpelį su `gap: 8px` ir `margin-right: 0` mygtukams.
+   - HTML: Pridėtas mygtukas `<button id="copyG55Btn" onclick="copyG55CncProgram()">Pridėti G55 ir kopijuoti</button>`.
+   - JS:
+     - `showCopyFeedback(text, isError)` – unifikuotas grįžtamojo ryšio pagalbininkas su laikmačių valymu.
+     - `getUpdatedLinesBase()` – sukuria kloną `[...originalCncLines]` ir pritaiko visus redaguotus T, H, D parametrus.
+     - `generateNewCncProgram()` – naudoja bendrą `getUpdatedLinesBase()`.
+     - `segmentCncProgram(lines)` – surikiuoja įrankius pagal `lineNumber`, atskiria antraštę, komentarus virš `T`, įrankių blokus ir poraštę po `M30`.
+     - `generateG55CncProgram()` – saugiai patikrina `hasG54` ir `hasG55`, dubliuoja įrankių poras, valdo `M30 -> M01` bei stalo judesį, paleidžia per `applyProgramOutputRules`.
+     - `copyG55CncProgram()` – apgaubta `try...catch`, kopijuoja į iškarpinę ir atvaizduoja rezultatą.
+3. **Verifikacija:**
+   - Sukurtas testų rinkinys [`scratch/test_g55_sync.js`](file:///d:/_app/ai/cnc/scratch/test_g55_sync.js): 12/12 testų sėkmingai praėjo (apima standartinius, ribinius, klaidų ir realaus cecho failo `doc/T4030101011_1OP.NC` 16 įrankių testus).
+4. **Paruošimas GitHub (`AudriusJonusevicius/cnc`) ir Vercel diegimui:**
+   - Pagrindinis failas perkeltas į [`public/index.html`](file:///d:/_app/ai/cnc/public/index.html).
+   - Sukurtas [`vercel.json`](file:///d:/_app/ai/cnc/vercel.json) (`framework: null`, `outputDirectory: "public"`, `cleanUrls: true`).
+   - Sukurtas [`.gitignore`](file:///d:/_app/ai/cnc/.gitignore) (išskiria `doc/`, `*kopija*.html`, tarpines EGM ataskaitas ir aplinkos failus).
+   - Sukurtas [`README.md`](file:///d:/_app/ai/cnc/README.md) ir atnaujintas [`scratch/test_g55_sync.js`](file:///d:/_app/ai/cnc/scratch/test_g55_sync.js) kelias į `../public/index.html` su `fs.existsSync` apsauga TC-11 teste.
+
+---
+
+## 3. Žinomos Problemos ir Tolesnės Užduotys
+
+* **Žinomų klaidų nėra.**
+* **Galimi būsimi patobulinimai:**
+  - Pasirinktinis papildomų koordinačių sistemų (G56–G59) palaikymas ateities 3–4 spaustuvų ciklams, jei kiltų toks poreikis.
+  - Vartotojo konfigūruojamas saugus Z atitraukimo lygis tarp spaustuvų.
